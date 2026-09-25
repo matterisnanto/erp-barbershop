@@ -26,7 +26,9 @@ import {
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
+import { useWorkspace } from "@/components/providers/workspace-provider";
 import { Badge } from "@/components/ui/badge";
+import { canAccessModule } from "@/lib/auth/rbac";
 import { cn } from "@/lib/utils";
 
 interface NavItem {
@@ -34,6 +36,7 @@ interface NavItem {
   href: string;
   icon: LucideIcon;
   badge?: string;
+  /** Module not implemented yet — rendered disabled with its target phase. */
   soon?: boolean;
 }
 
@@ -46,16 +49,8 @@ export const navSections: NavSection[] = [
   {
     title: "Ringkasan",
     items: [
-      {
-        label: "Dashboard BI",
-        href: "/",
-        icon: LayoutDashboard,
-      },
-      {
-        label: "Company Profile",
-        href: "/company-profile",
-        icon: Store,
-      },
+      { label: "Dashboard BI", href: "/", icon: LayoutDashboard },
+      { label: "Company Profile", href: "/company-profile", icon: Store },
     ],
   },
   {
@@ -120,7 +115,7 @@ export const navSections: NavSection[] = [
         href: "/hrm/employees",
         icon: UserCog,
         soon: true,
-        badge: "Fase 2",
+        badge: "Fase 4",
       },
     ],
   },
@@ -172,21 +167,21 @@ export const navSections: NavSection[] = [
         href: "/settings/branches",
         icon: Store,
         soon: true,
-        badge: "Fase 2",
+        badge: "Fase 5",
       },
       {
         label: "Pengguna & Role",
         href: "/settings/users",
         icon: Users,
         soon: true,
-        badge: "Fase 2",
+        badge: "Fase 4",
       },
       {
         label: "Preferensi Sistem",
         href: "/settings",
         icon: Settings,
         soon: true,
-        badge: "Fase 2",
+        badge: "Fase 4",
       },
     ],
   },
@@ -198,6 +193,19 @@ interface SidebarContentProps {
 
 export function SidebarContent({ onNavigate }: SidebarContentProps) {
   const pathname = usePathname();
+  const { user, dataSource } = useWorkspace();
+
+  // Hide modules the signed-in role cannot open (same rules as middleware).
+  const visibleSections = navSections
+    .map((section) => ({
+      ...section,
+      items: section.items.filter(
+        (item) =>
+          item.href === "/company-profile" ||
+          canAccessModule(user.role, item.href),
+      ),
+    }))
+    .filter((section) => section.items.length > 0);
 
   return (
     <div className="flex h-full flex-col gap-6 p-5">
@@ -220,7 +228,7 @@ export function SidebarContent({ onNavigate }: SidebarContentProps) {
       </Link>
 
       <nav className="flex-1 space-y-5 overflow-y-auto pr-1">
-        {navSections.map((section) => (
+        {visibleSections.map((section) => (
           <div key={section.title} className="space-y-1.5">
             <p className="px-3 text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500 dark:text-slate-500">
               {section.title}
@@ -274,13 +282,17 @@ export function SidebarContent({ onNavigate }: SidebarContentProps) {
       </nav>
 
       <div className="glass-card space-y-3 p-4">
-        <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-slate-700 dark:text-slate-200">
-          <Crown className="h-4 w-4 text-amber-500 dark:text-amber-300" />
-          BarberX Premium
+        <div className="flex items-center justify-between gap-2">
+          <span className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-slate-700 dark:text-slate-200">
+            <Crown className="h-4 w-4 text-amber-500 dark:text-amber-300" />
+            Akses Anda
+          </span>
+          <Badge variant={dataSource === "supabase" ? "success" : "warning"}>
+            {dataSource === "supabase" ? "Live" : "Demo"}
+          </Badge>
         </div>
         <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300/80">
-          Aktifkan modul lanjutan: komisi berjenjang, membership VIP, dan
-          auto-reorder PO.
+          {user.roleLabel} · RLS membatasi data ke cabang Anda secara otomatis.
         </p>
         <Link
           href="/company-profile"

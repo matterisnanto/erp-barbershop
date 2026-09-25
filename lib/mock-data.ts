@@ -44,14 +44,11 @@ export interface Barber {
   isActiveToday: boolean;
 }
 
-export type UserRole =
-  | "SUPER_ADMIN"
-  | "AREA_MANAGER"
-  | "BRANCH_MANAGER"
-  | "CASHIER"
-  | "BARBER";
+import type { UserRole } from "@/lib/auth/rbac";
 
+/** Mirrors `WorkspaceUser` so the shell can swap fixtures for a real session. */
 export interface CurrentUser {
+  id: string;
   name: string;
   email: string;
   role: UserRole;
@@ -241,6 +238,7 @@ export const barbers: Barber[] = [
 ];
 
 export const currentUser: CurrentUser = {
+  id: "demo-branch-manager",
   name: "Andi Wijaya",
   email: "andi.wijaya@barberx.id",
   role: "BRANCH_MANAGER",

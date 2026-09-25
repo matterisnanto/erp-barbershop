@@ -2,7 +2,7 @@
 
 import { Building2, Check, ChevronDown, MapPin } from "lucide-react";
 
-import { useBranch } from "@/components/providers/branch-provider";
+import { useWorkspace } from "@/components/providers/workspace-provider";
 import { Badge } from "@/components/ui/badge";
 import {
   DropdownMenu,
@@ -21,7 +21,7 @@ interface BranchSwitcherProps {
 /** Header dropdown that switches the active branch for every branch-scoped view. */
 export function BranchSwitcher({ className }: BranchSwitcherProps) {
   const { branches, activeBranch, activeBranchId, setActiveBranchId } =
-    useBranch();
+    useWorkspace();
 
   return (
     <DropdownMenu>

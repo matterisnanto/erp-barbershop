@@ -1,15 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import {
-  AnimatePresence,
-  motion,
-} from "framer-motion";
+import { usePathname, useRouter } from "next/navigation";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   Bell,
   ChevronDown,
+  Loader2,
   LogOut,
   Menu,
   Search,
@@ -20,9 +18,10 @@ import {
   X,
 } from "lucide-react";
 
+import { signOutAction } from "@/app/(auth)/login/actions";
 import { BranchSwitcher } from "@/components/layout/branch-switcher";
 import { SidebarContent, navSections } from "@/components/layout/sidebar";
-import { useBranch } from "@/components/providers/branch-provider";
+import { useWorkspace } from "@/components/providers/workspace-provider";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -33,8 +32,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { currentUser } from "@/lib/mock-data";
-import { cn } from "@/lib/utils";
 
 function resolvePageTitle(pathname: string) {
   const match = navSections
@@ -49,9 +46,19 @@ function resolvePageTitle(pathname: string) {
 /** Sticky frosted header with user profile, branch switcher and theme toggle. */
 export function Header() {
   const pathname = usePathname();
-  const { activeBranch } = useBranch();
+  const router = useRouter();
+  const { user, activeBranch, dataSource } = useWorkspace();
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [isSigningOut, startSignOut] = useTransition();
   const pageTitle = resolvePageTitle(pathname);
+
+  function handleSignOut() {
+    startSignOut(async () => {
+      await signOutAction();
+      router.replace("/login");
+      router.refresh();
+    });
+  }
 
   return (
     <>
@@ -70,13 +77,16 @@ export function Header() {
             <h1 className="truncate text-base font-semibold tracking-tight text-slate-900 dark:text-white sm:text-lg">
               {pageTitle}
             </h1>
-            <Badge variant="cyan" className="hidden sm:inline-flex">
+            <Badge
+              variant={dataSource === "supabase" ? "success" : "warning"}
+              className="hidden sm:inline-flex"
+            >
               <Sparkles className="h-3 w-3" />
-              Live
+              {dataSource === "supabase" ? "Supabase live" : "Mode demo"}
             </Badge>
           </div>
           <p className="truncate text-xs text-slate-600 dark:text-slate-400">
-            {activeBranch.name} · {activeBranch.city} · {activeBranch.openHours}
+            {activeBranch.name} · {activeBranch.openHours}
           </p>
         </div>
 
@@ -105,14 +115,14 @@ export function Header() {
         <DropdownMenu>
           <DropdownMenuTrigger className="glass-button flex h-11 items-center gap-2.5 px-2 sm:pl-2.5 sm:pr-3">
             <span className="grid h-7 w-7 place-items-center rounded-lg bg-gradient-to-br from-violet-500 to-cyan-500 text-[11px] font-bold text-white">
-              {currentUser.initials}
+              {user.initials}
             </span>
             <span className="hidden min-w-0 text-left sm:block">
               <span className="block truncate text-xs font-semibold text-slate-900 dark:text-white">
-                {currentUser.name}
+                {user.name}
               </span>
               <span className="block truncate text-[10px] text-slate-600 dark:text-slate-300/80">
-                {currentUser.roleLabel}
+                {user.roleLabel}
               </span>
             </span>
             <ChevronDown className="hidden h-4 w-4 text-slate-700 dark:text-white sm:block" />
@@ -122,13 +132,13 @@ export function Header() {
             <DropdownMenuLabel>Akun Saya</DropdownMenuLabel>
             <DropdownMenuSeparator />
             <div className="px-2.5 py-2">
-              <p className="text-sm font-semibold">{currentUser.name}</p>
+              <p className="text-sm font-semibold">{user.name}</p>
               <p className="truncate text-xs text-slate-600 dark:text-slate-400">
-                {currentUser.email}
+                {user.email || "—"}
               </p>
               <Badge variant="glass" className="mt-2">
                 <ShieldCheck className="h-3 w-3" />
-                {currentUser.roleLabel}
+                {user.roleLabel}
               </Badge>
             </div>
             <DropdownMenuSeparator />
@@ -145,8 +155,18 @@ export function Header() {
               </Link>
             </DropdownMenuItem>
             <DropdownMenuSeparator />
-            <DropdownMenuItem className="text-red-600 dark:text-red-300">
-              <LogOut className="h-4 w-4" />
+            <DropdownMenuItem
+              onSelect={(event) => {
+                event.preventDefault();
+                handleSignOut();
+              }}
+              className="text-red-600 dark:text-red-300"
+            >
+              {isSigningOut ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <LogOut className="h-4 w-4" />
+              )}
               Keluar
             </DropdownMenuItem>
           </DropdownMenuContent>
@@ -169,9 +189,7 @@ export function Header() {
               animate={{ x: 0 }}
               exit={{ x: "-100%" }}
               transition={{ type: "spring", stiffness: 320, damping: 34 }}
-              className={cn(
-                "glass-panel absolute inset-y-0 left-0 w-[19rem] overflow-hidden",
-              )}
+              className="glass-panel absolute inset-y-0 left-0 w-[19rem] overflow-hidden"
             >
               <button
                 type="button"

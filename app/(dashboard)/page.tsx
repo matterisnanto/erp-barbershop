@@ -9,6 +9,7 @@ import {
   CheckCircle2,
   ClipboardList,
   Clock3,
+  Database,
   Crown,
   Percent,
   Receipt,
@@ -23,16 +24,11 @@ import {
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
-import { useBranch } from "@/components/providers/branch-provider";
+import { useWorkspace } from "@/components/providers/workspace-provider";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import {
-  barbers,
-  currentUser,
-  executiveKpis,
-  peakHours,
-} from "@/lib/mock-data";
+import { barbers, executiveKpis, peakHours } from "@/lib/mock-data";
 import { cn } from "@/lib/utils";
 
 const fadeUp: Variants = {
@@ -65,8 +61,16 @@ const roadmapModules: RoadmapModule[] = [
   {
     name: "Supabase DDL & Auth PIN 6-Digit",
     phase: "Fase 2",
-    description: "24 tabel, enum, RLS branch isolation, middleware RBAC.",
-    done: false,
+    description:
+      "26 tabel + 6 enum, login PIN 6-digit bcrypt dengan lockout, login staff.",
+    done: true,
+  },
+  {
+    name: "Multi-Branch RLS & RBAC Middleware",
+    phase: "Fase 2",
+    description:
+      "Isolasi transaksi & stok per branch_id, proteksi rute per role di edge.",
+    done: true,
   },
   {
     name: "POS Kasir Offline-First PWA",
@@ -125,7 +129,7 @@ const roadmapModules: RoadmapModule[] = [
 ];
 
 export default function DashboardPage() {
-  const { activeBranch } = useBranch();
+  const { activeBranch, user, dataSource } = useWorkspace();
 
   const leaderboard = [...barbers].sort((a, b) => b.rating - a.rating);
   const maxLoad = Math.max(...peakHours.map((hour) => hour.load));
@@ -141,16 +145,19 @@ export default function DashboardPage() {
       <section className="glass-card relative overflow-hidden p-6 sm:p-7">
         <div className="relative z-10 flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
           <div className="space-y-3">
-            <Badge variant="cyan">
+            <Badge variant={dataSource === "supabase" ? "success" : "warning"}>
               <Sparkles className="h-3 w-3" />
-              Fase 1 · Fondasi UI selesai
+              {dataSource === "supabase"
+                ? "Supabase terhubung · RLS aktif"
+                : "Mode demo · backend belum terhubung"}
             </Badge>
             <h2 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-white sm:text-3xl">
-              Selamat datang kembali, {currentUser.name.split(" ")[0]} 👋
+              Selamat datang kembali, {user.name.split(" ")[0]} 👋
             </h2>
             <p className="max-w-2xl text-sm leading-relaxed text-slate-700 dark:text-slate-300">
-              Ringkasan performa {activeBranch.name} hari ini. Kasir, stok, dan
-              komisi barber otomatis tersinkron ke dashboard konsolidasi.
+              Ringkasan performa {activeBranch.name} hari ini. Login PIN staff,
+              proteksi rute per role, dan isolasi data per cabang sudah aktif —
+              kasir, stok, dan komisi barber tersinkron ke dashboard ini.
             </p>
           </div>
 
@@ -168,6 +175,33 @@ export default function DashboardPage() {
           </div>
         </div>
       </section>
+
+      {dataSource === "demo" ? (
+        <section className="glass-card flex flex-col gap-3 border-amber-400/30 p-5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-start gap-3">
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-amber-400/30 bg-amber-400/15">
+              <Database className="h-5 w-5 text-amber-600 dark:text-amber-300" />
+            </span>
+            <div className="space-y-1">
+              <p className="text-sm font-semibold text-slate-900 dark:text-white">
+                Data contoh — backend Supabase belum terhubung
+              </p>
+              <p className="max-w-2xl text-xs leading-relaxed text-slate-600 dark:text-slate-300/90">
+                Skema 26 tabel, RLS isolasi per cabang, dan login PIN 6-digit
+                sudah siap di folder <code>supabase/</code>. Isi .env.local lalu
+                jalankan <code>npx supabase db push</code> agar dashboard
+                menampilkan data live.
+              </p>
+            </div>
+          </div>
+          <Button asChild variant="glass" size="sm">
+            <Link href="/login" className="text-slate-900 dark:text-white">
+              <Database />
+              Status koneksi
+            </Link>
+          </Button>
+        </section>
+      ) : null}
 
       {/* ── KPI grid ─────────────────────────────────────────────────── */}
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -317,7 +351,7 @@ export default function DashboardPage() {
             </p>
           </div>
           <Badge variant="cyan">
-            <CalendarClock className="h-3 w-3" />2 dari 12 modul selesai
+            <CalendarClock className="h-3 w-3" />4 dari 14 modul selesai
           </Badge>
         </div>
 
