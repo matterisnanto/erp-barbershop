@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  ArrowRightLeft,
   BadgeDollarSign,
   BarChart3,
   Boxes,
@@ -38,6 +39,12 @@ interface NavItem {
   badge?: string;
   /** Module not implemented yet — rendered disabled with its target phase. */
   soon?: boolean;
+  /**
+   * Match the path exactly rather than by prefix. Needed for `/supply-chain`,
+   * which would otherwise also light up on its own `purchase-returns` and
+   * `stock-transfer` children.
+   */
+  exact?: boolean;
 }
 
 interface NavSection {
@@ -62,25 +69,27 @@ export const navSections: NavSection[] = [
         icon: ShoppingCart,
       },
       {
-        label: "Supply Chain",
+        label: "Purchasing & PO",
         href: "/supply-chain",
         icon: Truck,
-        soon: true,
-        badge: "Fase 5",
+        exact: true,
+      },
+      {
+        label: "Retur Pembelian (RTV)",
+        href: "/supply-chain/purchase-returns",
+        icon: Package,
+      },
+      {
+        label: "Transfer Stok",
+        href: "/supply-chain/stock-transfer",
+        icon: ArrowRightLeft,
       },
       {
         label: "Inventory",
         href: "/inventory",
         icon: Boxes,
         soon: true,
-        badge: "Fase 5",
-      },
-      {
-        label: "Purchasing & RTV",
-        href: "/supply-chain/purchase-returns",
-        icon: Package,
-        soon: true,
-        badge: "Fase 5",
+        badge: "Fase 6",
       },
     ],
   },
@@ -97,7 +106,7 @@ export const navSections: NavSection[] = [
         href: "/hrm/payroll",
         icon: CalendarClock,
         soon: true,
-        badge: "Fase 5",
+        badge: "Fase 6",
       },
       {
         label: "Barber Portal",
@@ -109,7 +118,7 @@ export const navSections: NavSection[] = [
         href: "/hrm/employees",
         icon: UserCog,
         soon: true,
-        badge: "Fase 5",
+        badge: "Fase 6",
       },
     ],
   },
@@ -230,8 +239,8 @@ export function SidebarContent({ onNavigate }: SidebarContentProps) {
             {section.items.map((item) => {
               const Icon = item.icon;
               const isActive =
-                item.href === "/"
-                  ? pathname === "/"
+                item.href === "/" || item.exact
+                  ? pathname === item.href
                   : pathname.startsWith(item.href);
 
               if (item.soon) {

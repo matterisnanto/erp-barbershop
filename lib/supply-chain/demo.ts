@@ -1,0 +1,404 @@
+import type {
+  InventoryLine,
+  PurchaseOrder,
+  PurchaseReturn,
+  ReorderCandidate,
+  StockTransfer,
+  Vendor,
+} from "@/lib/supply-chain/types";
+
+/**
+ * Demo fixtures for the supply chain module.
+ *
+ * Unlike the POS and the barber portal, supply chain mutations are **not**
+ * queued in IndexedDB. Approving a return issues a debit note number and posts
+ * a journal entry, and a goods receipt moves stock — none of that may happen
+ * optimistically on a device that might never reach the server, or two branches
+ * could issue the same document number. So with no backend these screens keep
+ * their state in React and say plainly that nothing was persisted; the fixtures
+ * below are the starting state.
+ */
+
+export const DEMO_VENDORS: Vendor[] = [
+  {
+    id: "a0000000-0000-4000-8000-000000000001",
+    name: "PT Grooming Supply Indonesia",
+    contactName: "Sari Melati",
+    phone: "+62 21 7788 1200",
+    email: "sales@groomingsupply.co.id",
+    isActive: true,
+  },
+  {
+    id: "a0000000-0000-4000-8000-000000000002",
+    name: "CV Kreasi Barbershop Tools",
+    contactName: "Hendra Kusuma",
+    phone: "+62 22 4455 9080",
+    email: "order@kreasibarber.id",
+    isActive: true,
+  },
+];
+
+const POMADE = "d0000000-0000-4000-8000-000000000008";
+const TONIC = "d0000000-0000-4000-8000-000000000009";
+const SHAMPOO = "d0000000-0000-4000-8000-000000000010";
+const BLADE = "d0000000-0000-4000-8000-000000000011";
+
+/**
+ * Stocked lines of the active branch. Four sit at or below their alert line so
+ * the Auto-Reorder Point has something real to work with, and `Disposable Blade
+ * Pack` deliberately has no preferred vendor so the "vendor belum dipetakan"
+ * path is visible instead of theoretical.
+ */
+export const DEMO_INVENTORY: InventoryLine[] = [
+  {
+    productId: POMADE,
+    productName: "Pomade Matte 80gr",
+    sku: "RTL-POM-080",
+    productType: "RETAIL",
+    stockQty: 4,
+    minStockAlert: 6,
+    maxStockTarget: 60,
+    unitCost: 38000,
+  },
+  {
+    productId: TONIC,
+    productName: "Hair Tonic 100ml",
+    sku: "RTL-TON-100",
+    productType: "RETAIL",
+    stockQty: 5,
+    minStockAlert: 6,
+    maxStockTarget: 60,
+    unitCost: 32000,
+  },
+  {
+    productId: SHAMPOO,
+    productName: "Shampoo Refill 5L",
+    sku: "CSM-SHP-500",
+    productType: "CONSUMABLE",
+    stockQty: 3,
+    minStockAlert: 4,
+    maxStockTarget: 60,
+    unitCost: 145000,
+  },
+  {
+    productId: BLADE,
+    productName: "Disposable Blade Pack",
+    sku: "CSM-BLD-100",
+    productType: "CONSUMABLE",
+    stockQty: 1,
+    minStockAlert: 4,
+    maxStockTarget: 60,
+    unitCost: 25000,
+  },
+  {
+    productId: "d0000000-0000-4000-8000-000000000012",
+    productName: "After Shave Balm 150ml",
+    sku: "RTL-ASB-150",
+    productType: "RETAIL",
+    stockQty: 22,
+    minStockAlert: 6,
+    maxStockTarget: 60,
+    unitCost: 42000,
+  },
+  {
+    productId: "d0000000-0000-4000-8000-000000000013",
+    productName: "Neck Strip Roll",
+    sku: "CSM-NKS-500",
+    productType: "CONSUMABLE",
+    stockQty: 18,
+    minStockAlert: 4,
+    maxStockTarget: 60,
+    unitCost: 18000,
+  },
+];
+
+/** Which supplier the Auto-Reorder Point orders from. Blade Pack is unmapped. */
+export const DEMO_PREFERRED_VENDOR: Record<string, string> = {
+  [POMADE]: DEMO_VENDORS[0].id,
+  [TONIC]: DEMO_VENDORS[0].id,
+  [SHAMPOO]: DEMO_VENDORS[1].id,
+  "d0000000-0000-4000-8000-000000000012": DEMO_VENDORS[0].id,
+  "d0000000-0000-4000-8000-000000000013": DEMO_VENDORS[1].id,
+};
+
+/** Inventory rows at or below their alert line, as the RPC would return them. */
+export function demoReorderCandidates(
+  inventory: InventoryLine[] = DEMO_INVENTORY,
+  openPoProductIds: Set<string> = new Set(),
+): ReorderCandidate[] {
+  return inventory
+    .filter(
+      (line) => line.productType !== "SERVICE" && line.stockQty <= line.minStockAlert,
+    )
+    .map((line) => {
+      const preferredVendorId = DEMO_PREFERRED_VENDOR[line.productId] ?? null;
+
+      return {
+        productId: line.productId,
+        productName: line.productName,
+        sku: line.sku,
+        productType: line.productType,
+        stockQty: line.stockQty,
+        minStockAlert: line.minStockAlert,
+        maxStockTarget: line.maxStockTarget,
+        preferredVendorId,
+        vendorName:
+          DEMO_VENDORS.find((vendor) => vendor.id === preferredVendorId)?.name ??
+          null,
+        suggestedQty: Math.max(line.maxStockTarget - line.stockQty, 1),
+        hasOpenPo: openPoProductIds.has(line.productId),
+      };
+    })
+    .sort((a, b) => a.stockQty - a.minStockAlert - (b.stockQty - b.minStockAlert));
+}
+
+export const DEMO_PURCHASE_ORDERS: PurchaseOrder[] = [
+  {
+    id: "demo-po-0001",
+    poNumber: "PO-SDM-20260920-0001",
+    branchId: "demo-branch",
+    branchName: "Cabang aktif",
+    vendorId: DEMO_VENDORS[0].id,
+    vendorName: DEMO_VENDORS[0].name,
+    status: "DRAFT",
+    isAutoGenerated: true,
+    totalAmount: 912000,
+    notes: "Dibuat otomatis oleh Auto-Reorder Point: stok menyentuh min_stock_alert.",
+    createdAt: "2026-09-20T02:15:00.000Z",
+    lines: [
+      {
+        id: "demo-po-line-0001",
+        productId: POMADE,
+        productName: "Pomade Matte 80gr",
+        sku: "RTL-POM-080",
+        quantity: 24,
+        unitCost: 38000,
+        receivedQty: 0,
+      },
+    ],
+  },
+  {
+    id: "demo-po-0002",
+    poNumber: "PO-SDM-20260922-0002",
+    branchId: "demo-branch",
+    branchName: "Cabang aktif",
+    vendorId: DEMO_VENDORS[1].id,
+    vendorName: DEMO_VENDORS[1].name,
+    status: "ORDERED",
+    isAutoGenerated: false,
+    totalAmount: 580000,
+    notes: "Restok bahan habis pakai bulanan.",
+    createdAt: "2026-09-22T03:40:00.000Z",
+    lines: [
+      {
+        id: "demo-po-line-0002",
+        productId: SHAMPOO,
+        productName: "Shampoo Refill 5L",
+        sku: "CSM-SHP-500",
+        quantity: 4,
+        unitCost: 145000,
+        receivedQty: 0,
+      },
+    ],
+  },
+  {
+    id: "demo-po-0003",
+    poNumber: "PO-SDM-20260918-0003",
+    branchId: "demo-branch",
+    branchName: "Cabang aktif",
+    vendorId: DEMO_VENDORS[0].id,
+    vendorName: DEMO_VENDORS[0].name,
+    status: "RECEIVED",
+    isAutoGenerated: false,
+    totalAmount: 1296000,
+    notes: "Diterima penuh, siap diretur sebagian.",
+    createdAt: "2026-09-18T01:05:00.000Z",
+    lines: [
+      {
+        id: "demo-po-line-0003",
+        productId: POMADE,
+        productName: "Pomade Matte 80gr",
+        sku: "RTL-POM-080",
+        quantity: 24,
+        unitCost: 38000,
+        receivedQty: 24,
+      },
+      {
+        id: "demo-po-line-0004",
+        productId: TONIC,
+        productName: "Hair Tonic 100ml",
+        sku: "RTL-TON-100",
+        quantity: 12,
+        unitCost: 32000,
+        receivedQty: 12,
+      },
+    ],
+  },
+];
+
+export const DEMO_PURCHASE_RETURNS: PurchaseReturn[] = [
+  {
+    id: "demo-rtv-0001",
+    returnNumber: "RTV-SDM-20260924-0001",
+    purchaseOrderId: "demo-po-0003",
+    poNumber: "PO-SDM-20260918-0003",
+    vendorName: DEMO_VENDORS[0].name,
+    branchId: "demo-branch",
+    status: "PENDING_APPROVAL",
+    reason: "DEFECTIVE",
+    proofPhotoUrl: null,
+    notes: "Tiga botol bocor saat diterima; tutup tidak rapat.",
+    totalRefundAmount: 96000,
+    debitNoteNumber: null,
+    createdAt: "2026-09-24T04:20:00.000Z",
+    lines: [
+      {
+        productId: TONIC,
+        productName: "Hair Tonic 100ml",
+        sku: "RTL-TON-100",
+        quantity: 3,
+        unitCost: 32000,
+        totalCost: 96000,
+      },
+    ],
+  },
+  {
+    id: "demo-rtv-0002",
+    returnNumber: "RTV-SDM-20260915-0002",
+    purchaseOrderId: "demo-po-0003",
+    poNumber: "PO-SDM-20260918-0003",
+    vendorName: DEMO_VENDORS[0].name,
+    branchId: "demo-branch",
+    status: "APPROVED",
+    reason: "DAMAGED_IN_TRANSIT",
+    proofPhotoUrl: null,
+    notes: "Kemasan penyok; isi tidak dapat dijual.",
+    totalRefundAmount: 152000,
+    debitNoteNumber: "DN-202609-0001",
+    createdAt: "2026-09-15T02:00:00.000Z",
+    lines: [
+      {
+        productId: POMADE,
+        productName: "Pomade Matte 80gr",
+        sku: "RTL-POM-080",
+        quantity: 4,
+        unitCost: 38000,
+        totalCost: 152000,
+      },
+    ],
+  },
+];
+
+export const DEMO_STOCK_TRANSFERS: StockTransfer[] = [
+  {
+    id: "demo-trf-0001",
+    transferNumber: "TRF-SDM-20260925-0001",
+    sourceBranchId: "demo-branch",
+    sourceBranchName: "Cabang aktif",
+    targetBranchId: "br-kemang",
+    targetBranchName: "BarberX Kemang Village",
+    status: "PENDING",
+    notes: "Kemang kehabisan pomade akhir pekan lalu.",
+    createdAt: "2026-09-25T01:30:00.000Z",
+    shippedAt: null,
+    receivedAt: null,
+    lines: [
+      {
+        productId: POMADE,
+        productName: "Pomade Matte 80gr",
+        sku: "RTL-POM-080",
+        quantity: 6,
+      },
+    ],
+  },
+  {
+    id: "demo-trf-0002",
+    transferNumber: "TRF-SDM-20260923-0002",
+    sourceBranchId: "demo-branch",
+    sourceBranchName: "Cabang aktif",
+    targetBranchId: "br-dago",
+    targetBranchName: "BarberX Dago Heritage",
+    status: "SHIPPED",
+    notes: "Bahan habis pakai untuk perawatan keratin.",
+    createdAt: "2026-09-23T00:55:00.000Z",
+    shippedAt: "2026-09-23T07:10:00.000Z",
+    receivedAt: null,
+    lines: [
+      {
+        productId: SHAMPOO,
+        productName: "Shampoo Refill 5L",
+        sku: "CSM-SHP-500",
+        quantity: 1,
+      },
+    ],
+  },
+];
+
+// ── Local transitions ───────────────────────────────────────────────────────
+
+/**
+ * Decrements demo stock when a transfer is shipped (source side).
+ *
+ * A draft PO deliberately does *not* touch inventory — ordering goods does not
+ * put them on the shelf; receiving them does (see `receive_purchase_order`).
+ */
+export function applyDemoTransferShip(
+  inventory: InventoryLine[],
+  transfer: StockTransfer,
+): InventoryLine[] {
+  return inventory.map((line) => {
+    const moved = transfer.lines.find((item) => item.productId === line.productId);
+
+    return moved ? { ...line, stockQty: line.stockQty - moved.quantity } : line;
+  });
+}
+
+/** Increments demo stock when a transfer is received (target side). */
+export function applyDemoTransferReceive(
+  inventory: InventoryLine[],
+  transfer: StockTransfer,
+): InventoryLine[] {
+  return inventory.map((line) => {
+    const moved = transfer.lines.find((item) => item.productId === line.productId);
+
+    return moved ? { ...line, stockQty: line.stockQty + moved.quantity } : line;
+  });
+}
+
+/** Mirrors the DB trigger's stock-out for an approved return. */
+export function applyDemoReturnApproval(
+  inventory: InventoryLine[],
+  purchaseReturn: PurchaseReturn,
+): InventoryLine[] {
+  return inventory.map((line) => {
+    const returned = purchaseReturn.lines.find(
+      (item) => item.productId === line.productId,
+    );
+
+    return returned
+      ? { ...line, stockQty: line.stockQty - returned.quantity }
+      : line;
+  });
+}
+
+/** Next demo document number, matching the `next_*_number()` format. */
+export function demoDocumentNumber(
+  prefix: string,
+  branchCode: string,
+  sequence: number,
+): string {
+  const now = new Date();
+  const day = `${now.getFullYear()}${`${now.getMonth() + 1}`.padStart(2, "0")}${`${now.getDate()}`.padStart(2, "0")}`;
+
+  return `${prefix}-${branchCode}-${day}-${`${sequence}`.padStart(4, "0")}`;
+}
+
+export function demoDebitNoteNumber(sequence: number): string {
+  const now = new Date();
+  const month = `${now.getFullYear()}${`${now.getMonth() + 1}`.padStart(2, "0")}`;
+
+  return `DN-${month}-${`${sequence}`.padStart(4, "0")}`;
+}
+
+/** Branch code used by the demo documents. */
+export const DEMO_BRANCH_CODE = "SDM";

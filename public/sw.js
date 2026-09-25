@@ -18,6 +18,11 @@
 // Bumped when the shell list changes so `activate` purges the older cache.
 const CACHE_NAME = "barberx-shell-v2";
 
+// Deliberately does **not** include the supply chain screens: every supply
+// chain mutation (goods receipt, RTV approval, stock transfer) is online-only,
+// because a debit note number must be issued exactly once. Precaching a screen
+// that cannot do anything without a network would only promise more than it
+// keeps.
 const APP_SHELL = [
   "/",
   "/pos",

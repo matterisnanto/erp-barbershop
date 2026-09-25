@@ -13,7 +13,7 @@ import {
 
 import { GeofenceCard } from "@/components/hrm/geofence-card";
 import { HrmSyncBar } from "@/components/hrm/hrm-sync-bar";
-import { PhotoCapture } from "@/components/hrm/photo-capture";
+import { PhotoCapture } from "@/components/media/photo-capture";
 import { ShiftSummary } from "@/components/hrm/shift-summary";
 import { TeamAttendanceList } from "@/components/hrm/team-attendance-list";
 import { Badge } from "@/components/ui/badge";

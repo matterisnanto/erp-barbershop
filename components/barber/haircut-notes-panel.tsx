@@ -9,7 +9,7 @@ import {
   BookOpenText,
 } from "lucide-react";
 
-import { PhotoCapture } from "@/components/hrm/photo-capture";
+import { PhotoCapture } from "@/components/media/photo-capture";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";

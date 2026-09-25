@@ -102,16 +102,25 @@ const roadmapModules: RoadmapModule[] = [
     done: true,
   },
   {
-    name: "Purchasing & Auto-Reorder Poin",
+    name: "Purchasing & Auto-Reorder Point",
     phase: "Fase 5",
-    description: "PO supplier otomatis saat stok menyentuh min_stock_alert.",
-    done: false,
+    description:
+      "Form PO supplier, draft PO otomatis per vendor saat stok menyentuh min_stock_alert, penerimaan sebagian.",
+    done: true,
   },
   {
-    name: "Return to Vendor (RTV) & Transfer Stok",
+    name: "Return to Vendor (RTV)",
     phase: "Fase 5",
-    description: "Nota debet, jurnal retur, alur transfer antar-cabang.",
-    done: false,
+    description:
+      "Retur barang cacat + foto bukti, potong stok, nota debet, jurnal Debit Utang Usaha / Kredit Persediaan.",
+    done: true,
+  },
+  {
+    name: "Transfer Stok Antar-Cabang",
+    phase: "Fase 5",
+    description:
+      "Alur Pending → Approved → Shipped → Received dengan mutasi stok otomatis di cabang asal & tujuan.",
+    done: true,
   },
   {
     name: "Finance, Akuntansi & Aset",

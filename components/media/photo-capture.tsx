@@ -14,17 +14,15 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
-  captureSelfie,
+  captureVideoFrame,
   imageFileToCapture,
-  isCameraSupported,
-  startCamera,
-  stopCamera,
-  type SelfieCapture,
-} from "@/lib/hrm/selfie";
+  type ImageCapture,
+} from "@/lib/media/image";
+import { isCameraSupported, startCamera, stopCamera } from "@/lib/hrm/selfie";
 
 interface PhotoCaptureProps {
-  capture: SelfieCapture | null;
-  onCapture: (capture: SelfieCapture | null) => void;
+  capture: ImageCapture | null;
+  onCapture: (capture: ImageCapture | null) => void;
   disabled?: boolean;
   /** `user` for a selfie, `environment` for photographing the customer. */
   facingMode?: "user" | "environment";
@@ -37,7 +35,8 @@ interface PhotoCaptureProps {
 }
 
 /**
- * Camera capture for attendance selfies and customer haircut photos.
+ * Camera and gallery capture for any photo the app needs: attendance selfies,
+ * customer haircut results and RTV damage evidence.
  *
  * The frame is downscaled and JPEG-encoded in the browser, so roughly 60–120 kB
  * is what has to survive the trip to Supabase Storage — or sit in IndexedDB
@@ -130,7 +129,7 @@ export function PhotoCapture({
     setIsBusy(true);
 
     try {
-      const result = await captureSelfie(video);
+      const result = await captureVideoFrame(video);
 
       onCapture(result);
       closeCamera();

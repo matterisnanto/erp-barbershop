@@ -72,6 +72,17 @@ insert into public.vendors (id, name, contact_name, phone, email, address) value
    '+62 22 4455 9080', 'order@kreasibarber.id', 'Jl. Soekarno Hatta No. 455, Bandung')
 on conflict do nothing;
 
+-- ── Preferred vendor per product (what the Auto-Reorder Point groups by) ────
+-- Without this mapping every low-stock line is skipped as VENDOR_BELUM_DIPETAKAN
+-- and no draft PO is ever produced. Disposable Blade Pack is intentionally left
+-- unmapped so that skip path is reachable in a real database, not only in the
+-- demo fixtures.
+update public.products set preferred_vendor_id = 'a0000000-0000-4000-8000-000000000001'
+ where sku in ('RTL-POM-080', 'RTL-TON-100');
+
+update public.products set preferred_vendor_id = 'a0000000-0000-4000-8000-000000000002'
+ where sku in ('CSM-SHP-500');
+
 -- ── Tiered commission scheme ────────────────────────────────────────────────
 insert into public.commission_tiers
   (id, name, role, min_revenue, max_revenue, commission_percentage, bonus_amount)
