@@ -3,8 +3,9 @@
  * BarberX ERP service worker.
  *
  * Responsibilities:
- *   1. keep the app shell (POS, dashboard, offline page) available with no
- *      network so the cashier screen opens during an outage,
+ *   1. keep the app shell (POS, attendance, barber portal, dashboard, offline
+ *      page) available with no network so those screens open during an outage —
+ *      a barber with no signal must still be able to clock in,
  *   2. serve Next.js static chunks cache-first (they are immutable),
  *   3. wake the page up with a Background Sync event when connectivity
  *      returns, so the IndexedDB sale queue can be uploaded.
@@ -14,11 +15,14 @@
  * not be duplicated here, so the worker only pings its clients.
  */
 
-const CACHE_NAME = "barberx-shell-v1";
+// Bumped when the shell list changes so `activate` purges the older cache.
+const CACHE_NAME = "barberx-shell-v2";
 
 const APP_SHELL = [
   "/",
   "/pos",
+  "/hrm/attendances",
+  "/barber-portal",
   "/offline",
   "/company-profile",
   "/manifest.webmanifest",

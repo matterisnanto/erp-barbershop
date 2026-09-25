@@ -32,6 +32,11 @@ const NO_BRANCH: WorkspaceBranch = {
   phone: "",
   openHours: "—",
   isOpen: false,
+  // Jakarta's Monas: a stable placeholder so the geofence screen has a target
+  // to render instead of crashing on a branch-less database.
+  latitude: -6.1754,
+  longitude: 106.8272,
+  radiusMeters: 50,
 };
 
 interface WorkspaceProviderProps {

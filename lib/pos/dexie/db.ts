@@ -1,6 +1,11 @@
 import Dexie, { type Table } from "dexie";
 
 import type {
+  LocalAttendanceEvent,
+  LocalHaircutNote,
+  LocalLeaveRequest,
+} from "@/lib/hrm/types";
+import type {
   LocalTransaction,
   PosCategory,
   PosProduct,
@@ -8,11 +13,14 @@ import type {
 } from "@/lib/pos/types";
 
 /**
- * Local-first store for the POS.
+ * Local-first store for the whole app.
  *
- * `offlineTransactions` is keyed by the client-generated `offlineGuid`, which
- * is also the `transactions.offline_id` unique key in Postgres — that is what
- * makes replaying the queue idempotent instead of duplicating sales.
+ * v1 — POS catalogue and the offline sale queue.
+ * v2 — HRM: attendance events, haircut notes and leave/shift-swap requests.
+ *
+ * `offlineGuid` is the primary key everywhere it exists: it doubles as the
+ * `offline_id` unique key in Postgres, which is what makes replaying a queue
+ * idempotent rather than duplicating rows.
  *
  * Note on indexes: IndexedDB cannot index booleans, so `isActive` is filtered
  * in memory rather than indexed.
@@ -22,6 +30,9 @@ export class BarberXLocalDB extends Dexie {
   categories!: Table<PosCategory, string>;
   offlineTransactions!: Table<LocalTransaction, string>;
   syncState!: Table<SyncStateRow, string>;
+  attendanceEvents!: Table<LocalAttendanceEvent, string>;
+  leaveRequests!: Table<LocalLeaveRequest, string>;
+  haircutNotes!: Table<LocalHaircutNote, string>;
 
   constructor() {
     super("BarberXLocalDB");
@@ -31,6 +42,16 @@ export class BarberXLocalDB extends Dexie {
       categories: "id, name",
       offlineTransactions: "offlineGuid, synced, branchId, createdAt, status",
       syncState: "key",
+    });
+
+    this.version(2).stores({
+      products: "id, sku, categoryId, type",
+      categories: "id, name",
+      offlineTransactions: "offlineGuid, synced, branchId, createdAt, status",
+      syncState: "key",
+      attendanceEvents: "offlineGuid, synced, userId, branchId, createdAt, kind",
+      leaveRequests: "offlineGuid, status, userId, createdAt, synced",
+      haircutNotes: "offlineGuid, synced, barberId, createdAt, customerPhone",
     });
   }
 }

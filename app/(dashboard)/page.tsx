@@ -14,6 +14,7 @@ import {
   Percent,
   Receipt,
   Scissors,
+  ShoppingCart,
   Sparkles,
   Store,
   TrendingDown,
@@ -89,14 +90,16 @@ const roadmapModules: RoadmapModule[] = [
   {
     name: "HRM Geofencing GPS + Selfie",
     phase: "Fase 4",
-    description: "Validasi radius cabang, foto selfie clock-in/out.",
-    done: false,
+    description:
+      "Radius cabang diverifikasi trigger Postgres, selfie clock-in/out ke Storage.",
+    done: true,
   },
   {
     name: "Barber Self-Service Portal",
     phase: "Fase 4",
-    description: "Tracker komisi progresif, haircut notes, pengajuan cuti.",
-    done: false,
+    description:
+      "Tracker komisi progresif, haircut notes + foto, absensi & pengajuan cuti.",
+    done: true,
   },
   {
     name: "Purchasing & Auto-Reorder Poin",
@@ -135,6 +138,7 @@ export default function DashboardPage() {
 
   const leaderboard = [...barbers].sort((a, b) => b.rating - a.rating);
   const maxLoad = Math.max(...peakHours.map((hour) => hour.load));
+  const completedModules = roadmapModules.filter((module) => module.done).length;
 
   return (
     <motion.div
@@ -170,9 +174,20 @@ export default function DashboardPage() {
                 Lihat Company Profile
               </Link>
             </Button>
-            <Button size="lg" variant="glass" disabled>
-              <Scissors />
-              Buka POS (Fase 3)
+            <Button asChild size="lg" variant="glass">
+              <Link href="/pos" className="text-slate-900 dark:text-white">
+                <ShoppingCart />
+                Buka POS Kasir
+              </Link>
+            </Button>
+            <Button asChild size="lg" variant="glass">
+              <Link
+                href="/barber-portal"
+                className="text-slate-900 dark:text-white"
+              >
+                <Scissors />
+                Portal Barber
+              </Link>
             </Button>
           </div>
         </div>
@@ -345,7 +360,7 @@ export default function DashboardPage() {
           <div className="space-y-1">
             <h2 className="flex items-center gap-2 text-lg font-semibold tracking-tight text-slate-900 dark:text-white">
               <Building2 className="h-[18px] w-[18px] text-cyan-600 dark:text-cyan-300" />
-              Roadmap 12 Modul ERP
+              Roadmap Modul ERP
             </h2>
             <p className="text-sm text-slate-600 dark:text-slate-400">
               Setiap modul dibangun bertahap dengan gate zero-error sebelum
@@ -353,7 +368,8 @@ export default function DashboardPage() {
             </p>
           </div>
           <Badge variant="cyan">
-            <CalendarClock className="h-3 w-3" />6 dari 14 modul selesai
+            <CalendarClock className="h-3 w-3" />
+            {completedModules} dari {roadmapModules.length} modul selesai
           </Badge>
         </div>
 

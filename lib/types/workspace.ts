@@ -14,6 +14,10 @@ export interface WorkspaceBranch {
   phone: string;
   openHours: string;
   isOpen: boolean;
+  /** Geofencing anchor: staff must be within `radiusMeters` of this point. */
+  latitude: number;
+  longitude: number;
+  radiusMeters: number;
 }
 
 export interface WorkspaceUser {

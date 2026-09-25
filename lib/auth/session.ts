@@ -22,6 +22,9 @@ interface BranchRow {
   open_time: string | null;
   close_time: string | null;
   is_active: boolean;
+  latitude: number | string;
+  longitude: number | string;
+  radius_meters: number;
 }
 
 export interface SessionContext {
@@ -57,6 +60,10 @@ function toWorkspaceBranch(row: BranchRow): WorkspaceBranch {
     phone: row.phone ?? "",
     openHours: toOpenHours(row.open_time, row.close_time),
     isOpen: row.is_active,
+    // `numeric` columns arrive as strings from PostgREST.
+    latitude: Number(row.latitude),
+    longitude: Number(row.longitude),
+    radiusMeters: row.radius_meters,
   };
 }
 
@@ -93,7 +100,9 @@ export async function getSessionContext(): Promise<SessionContext | null> {
 
     const { data: branchRows } = await supabase
       .from("branches")
-      .select("id, name, city, address, phone, open_time, close_time, is_active")
+      .select(
+        "id, name, city, address, phone, open_time, close_time, is_active, latitude, longitude, radius_meters",
+      )
       .order("name")
       .returns<BranchRow[]>();
 
