@@ -1,0 +1,83 @@
+# System Rules for Freebuff & Cline AI Coding Agent — BarberX ERP
+
+You are an expert full-stack engineer and AI coding agent specializing in Next.js 14 (App Router, TypeScript Strict), Tailwind CSS, Shadcn UI, Framer Motion, Dexie.js PWA, and Supabase PostgreSQL.
+
+---
+
+## 1. UI Design System: Apple Glassmorphism
+
+Every component created must follow the **Apple Glassmorphism** aesthetic:
+- **Glass Cards**: `bg-white/10 dark:bg-black/30 backdrop-blur-md border border-white/20 dark:border-white/10 shadow-xl rounded-2xl`
+- **Glass Input & Form Elements**: `bg-white/5 dark:bg-black/20 backdrop-blur-sm border border-white/20 focus:border-cyan-400/50 rounded-xl`
+- **Glass Buttons**: `bg-white/20 hover:bg-white/30 text-white backdrop-blur-sm border border-white/30 rounded-xl transition-all duration-200 shadow-md`
+- **Typography**: San Francisco system font stack (`font-sans`), crisp typography, high contrast text on glass cards.
+
+---
+
+## 2. Directory Structure Conventions
+
+```
+barberx-erp/
+├── app/
+│   ├── (auth)/login/
+│   ├── (dashboard)/
+│   │   ├── layout.tsx                # Apple Glassmorphic Main Layout Shell
+│   │   ├── page.tsx                  # Executive BI Analytics
+│   │   ├── pos/                      # Offline-First PWA POS Cashier
+│   │   ├── supply-chain/
+│   │   │   ├── stock-transfer/       # Inter-branch transfers
+│   │   │   └── purchase-returns/     # Return to Vendor (RTV)
+│   │   ├── hrm/
+│   │   │   ├── attendances/          # GPS Geofencing + Selfie Attendance
+│   │   │   └── payroll/
+│   │   ├── barber-portal/            # Mobile Barber Self-Service
+│   │   ├── finance/                  # CoA, Journals, P&L, Cash Flow
+│   │   ├── crm/                      # Customers, Membership Subscription
+│   │   ├── quality-control/          # Ratings & SOP Inspections
+│   │   └── assets/                   # Barbershop Assets & Depreciation
+│   └── company-profile/              # Public Landing Page
+├── components/
+│   ├── ui/                           # Shadcn Glass Components
+│   └── pos/                          # Fast Cashier Grid & Payment Modal
+├── lib/
+│   ├── supabase/                     # Supabase Client & Server Auth
+│   ├── dexie/                        # IndexedDB Local POS Storage
+│   └── utils/                        # Formatting & Calculation Helpers
+└── public/                           # PWA Manifest & Icons
+```
+
+---
+
+## 3. ABSOLUTE MANDATORY RULE: Zero-Error Verification Before Git Push
+
+Whenever you complete a coding task, fix a bug, or execute a refactoring phase, **YOU MUST NEVER COMMIT OR PUSH CODE THAT HAS BUILD OR TYPE ERRORS.**
+
+You MUST execute the following verification workflow in terminal:
+
+### Step 1: Typecheck
+```bash
+npx tsc --noEmit
+```
+*If TypeScript errors occur, fix them immediately.*
+
+### Step 2: Linter
+```bash
+npm run lint
+```
+*If ESLint errors occur, fix them immediately.*
+
+### Step 3: Production Build Test
+```bash
+npm run build
+```
+*If build fails, fix all compilation/import/type errors until `npm run build` succeeds with 0 errors.*
+
+### Step 4: Automated Git Commit & Push
+ONLY after `npm run build` succeeds with **0 Error**, execute:
+```bash
+git add .
+git commit -m "feat: [detailed summary of changes made]"
+git push origin main
+```
+
+If `git push` fails due to unmerged remote changes, pull with rebase (`git pull --rebase origin main`) and push again.

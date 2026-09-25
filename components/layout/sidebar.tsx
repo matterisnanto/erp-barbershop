@@ -1,0 +1,305 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import {
+  BadgeDollarSign,
+  BarChart3,
+  Boxes,
+  CalendarClock,
+  ClipboardCheck,
+  Contact,
+  Crown,
+  LayoutDashboard,
+  LifeBuoy,
+  MapPin,
+  Package,
+  Scissors,
+  Settings,
+  ShoppingCart,
+  Sparkles,
+  Store,
+  Truck,
+  UserCog,
+  Users,
+  Wallet,
+} from "lucide-react";
+import type { LucideIcon } from "lucide-react";
+
+import { Badge } from "@/components/ui/badge";
+import { cn } from "@/lib/utils";
+
+interface NavItem {
+  label: string;
+  href: string;
+  icon: LucideIcon;
+  badge?: string;
+  soon?: boolean;
+}
+
+interface NavSection {
+  title: string;
+  items: NavItem[];
+}
+
+export const navSections: NavSection[] = [
+  {
+    title: "Ringkasan",
+    items: [
+      {
+        label: "Dashboard BI",
+        href: "/",
+        icon: LayoutDashboard,
+      },
+      {
+        label: "Company Profile",
+        href: "/company-profile",
+        icon: Store,
+      },
+    ],
+  },
+  {
+    title: "Operasional",
+    items: [
+      {
+        label: "POS Kasir",
+        href: "/pos",
+        icon: ShoppingCart,
+        soon: true,
+        badge: "Fase 3",
+      },
+      {
+        label: "Supply Chain",
+        href: "/supply-chain",
+        icon: Truck,
+        soon: true,
+        badge: "Fase 5",
+      },
+      {
+        label: "Inventory",
+        href: "/inventory",
+        icon: Boxes,
+        soon: true,
+        badge: "Fase 5",
+      },
+      {
+        label: "Purchasing & RTV",
+        href: "/supply-chain/purchase-returns",
+        icon: Package,
+        soon: true,
+        badge: "Fase 5",
+      },
+    ],
+  },
+  {
+    title: "Human Capital",
+    items: [
+      {
+        label: "Absensi GPS",
+        href: "/hrm/attendances",
+        icon: MapPin,
+        soon: true,
+        badge: "Fase 4",
+      },
+      {
+        label: "Payroll & Komisi",
+        href: "/hrm/payroll",
+        icon: CalendarClock,
+        soon: true,
+        badge: "Fase 4",
+      },
+      {
+        label: "Barber Portal",
+        href: "/barber-portal",
+        icon: Scissors,
+        soon: true,
+        badge: "Fase 4",
+      },
+      {
+        label: "Manajemen Karyawan",
+        href: "/hrm/employees",
+        icon: UserCog,
+        soon: true,
+        badge: "Fase 2",
+      },
+    ],
+  },
+  {
+    title: "Keuangan & CRM",
+    items: [
+      {
+        label: "Finance & Akuntansi",
+        href: "/finance",
+        icon: Wallet,
+        soon: true,
+        badge: "Fase 6",
+      },
+      {
+        label: "Manajemen Aset",
+        href: "/assets",
+        icon: BadgeDollarSign,
+        soon: true,
+        badge: "Fase 6",
+      },
+      {
+        label: "CRM & Membership",
+        href: "/crm",
+        icon: Contact,
+        soon: true,
+        badge: "Fase 7",
+      },
+      {
+        label: "Quality Control",
+        href: "/quality-control",
+        icon: ClipboardCheck,
+        soon: true,
+        badge: "Fase 7",
+      },
+      {
+        label: "Executive Report",
+        href: "/reports",
+        icon: BarChart3,
+        soon: true,
+        badge: "Fase 8",
+      },
+    ],
+  },
+  {
+    title: "Pengaturan",
+    items: [
+      {
+        label: "Cabang & Outlet",
+        href: "/settings/branches",
+        icon: Store,
+        soon: true,
+        badge: "Fase 2",
+      },
+      {
+        label: "Pengguna & Role",
+        href: "/settings/users",
+        icon: Users,
+        soon: true,
+        badge: "Fase 2",
+      },
+      {
+        label: "Preferensi Sistem",
+        href: "/settings",
+        icon: Settings,
+        soon: true,
+        badge: "Fase 2",
+      },
+    ],
+  },
+];
+
+interface SidebarContentProps {
+  onNavigate?: () => void;
+}
+
+export function SidebarContent({ onNavigate }: SidebarContentProps) {
+  const pathname = usePathname();
+
+  return (
+    <div className="flex h-full flex-col gap-6 p-5">
+      <Link
+        href="/"
+        onClick={onNavigate}
+        className="flex items-center gap-3 rounded-2xl border border-white/20 bg-white/10 px-3 py-3 backdrop-blur-md transition-colors hover:bg-white/20 dark:border-white/10 dark:bg-black/20"
+      >
+        <span className="grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br from-cyan-400 to-blue-600 text-white shadow-lg shadow-cyan-500/25">
+          <Scissors className="h-5 w-5" strokeWidth={2.1} />
+        </span>
+        <span className="leading-tight">
+          <span className="block text-sm font-semibold tracking-tight text-slate-900 dark:text-white">
+            BarberX ERP
+          </span>
+          <span className="block text-[11px] text-slate-600 dark:text-slate-400">
+            Multi-Branch Suite v4.0
+          </span>
+        </span>
+      </Link>
+
+      <nav className="flex-1 space-y-5 overflow-y-auto pr-1">
+        {navSections.map((section) => (
+          <div key={section.title} className="space-y-1.5">
+            <p className="px-3 text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500 dark:text-slate-500">
+              {section.title}
+            </p>
+            {section.items.map((item) => {
+              const Icon = item.icon;
+              const isActive =
+                item.href === "/"
+                  ? pathname === "/"
+                  : pathname.startsWith(item.href);
+
+              if (item.soon) {
+                return (
+                  <span
+                    key={item.href}
+                    aria-disabled="true"
+                    title={`Modul ${item.label} akan tersedia pada ${item.badge}`}
+                    className="glass-nav-item cursor-not-allowed opacity-60"
+                  >
+                    <Icon className="h-[18px] w-[18px]" strokeWidth={1.8} />
+                    <span className="flex-1 truncate">{item.label}</span>
+                    {item.badge ? (
+                      <Badge variant="glass" className="px-1.5 py-0 text-[10px]">
+                        {item.badge}
+                      </Badge>
+                    ) : null}
+                  </span>
+                );
+              }
+
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={onNavigate}
+                  className={cn(
+                    "glass-nav-item",
+                    isActive && "glass-nav-item-active",
+                  )}
+                >
+                  <Icon className="h-[18px] w-[18px]" strokeWidth={1.8} />
+                  <span className="flex-1 truncate">{item.label}</span>
+                  {isActive ? (
+                    <Sparkles className="h-3.5 w-3.5 text-cyan-500 dark:text-cyan-300" />
+                  ) : null}
+                </Link>
+              );
+            })}
+          </div>
+        ))}
+      </nav>
+
+      <div className="glass-card space-y-3 p-4">
+        <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-slate-700 dark:text-slate-200">
+          <Crown className="h-4 w-4 text-amber-500 dark:text-amber-300" />
+          BarberX Premium
+        </div>
+        <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300/80">
+          Aktifkan modul lanjutan: komisi berjenjang, membership VIP, dan
+          auto-reorder PO.
+        </p>
+        <Link
+          href="/company-profile"
+          onClick={onNavigate}
+          className="glass-button flex items-center justify-center gap-2 px-3 py-2 text-xs font-semibold text-slate-900 dark:text-white"
+        >
+          <LifeBuoy className="h-3.5 w-3.5" />
+          Lihat Company Profile
+        </Link>
+      </div>
+    </div>
+  );
+}
+
+/** Frosted-glass sidebar for desktop, rendered inside a drawer on mobile. */
+export function Sidebar() {
+  return (
+    <aside className="glass-panel sticky top-3 hidden h-[calc(100vh-1.5rem)] w-72 shrink-0 overflow-hidden lg:block">
+      <SidebarContent />
+    </aside>
+  );
+}
