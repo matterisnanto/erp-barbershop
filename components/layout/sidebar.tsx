@@ -129,15 +129,11 @@ export const navSections: NavSection[] = [
         label: "Finance & Akuntansi",
         href: "/finance",
         icon: Wallet,
-        soon: true,
-        badge: "Fase 6",
       },
       {
         label: "Manajemen Aset",
         href: "/assets",
         icon: BadgeDollarSign,
-        soon: true,
-        badge: "Fase 6",
       },
       {
         label: "CRM & Membership",
