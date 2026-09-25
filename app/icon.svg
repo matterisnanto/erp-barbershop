@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="BarberX">
+  <defs>
+    <linearGradient id="barberx-fav" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#22d3ee" />
+      <stop offset="1" stop-color="#2563eb" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="120" fill="url(#barberx-fav)" />
+  <g fill="none" stroke="#ffffff" stroke-width="30" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="182" cy="182" r="48" />
+    <circle cx="182" cy="330" r="48" />
+    <path d="M216 210 L380 342" />
+    <path d="M216 302 L380 170" />
+  </g>
+</svg>

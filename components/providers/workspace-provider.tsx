@@ -29,6 +29,7 @@ const NO_BRANCH: WorkspaceBranch = {
   name: "Belum ada cabang",
   city: "",
   address: "Tambahkan cabang pada menu Pengaturan → Cabang & Outlet.",
+  phone: "",
   openHours: "—",
   isOpen: false,
 };

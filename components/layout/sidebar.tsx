@@ -60,8 +60,6 @@ export const navSections: NavSection[] = [
         label: "POS Kasir",
         href: "/pos",
         icon: ShoppingCart,
-        soon: true,
-        badge: "Fase 3",
       },
       {
         label: "Supply Chain",

@@ -75,14 +75,16 @@ const roadmapModules: RoadmapModule[] = [
   {
     name: "POS Kasir Offline-First PWA",
     phase: "Fase 3",
-    description: "Dexie.js IndexedDB, split payment, thermal & e-receipt.",
-    done: false,
+    description:
+      "Dexie.js IndexedDB, service worker, split payment, QRIS dinamis, thermal & e-receipt.",
+    done: true,
   },
   {
     name: "Fraud Control & Rekonsiliasi Kas",
     phase: "Fase 3",
-    description: "Otorisasi PIN manager, audit log, cash drawer handover.",
-    done: false,
+    description:
+      "PIN manager untuk void/refund/diskon, audit log, cash drawer handover.",
+    done: true,
   },
   {
     name: "HRM Geofencing GPS + Selfie",
@@ -351,7 +353,7 @@ export default function DashboardPage() {
             </p>
           </div>
           <Badge variant="cyan">
-            <CalendarClock className="h-3 w-3" />4 dari 14 modul selesai
+            <CalendarClock className="h-3 w-3" />6 dari 14 modul selesai
           </Badge>
         </div>
 

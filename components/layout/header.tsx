@@ -24,6 +24,7 @@ import { SidebarContent, navSections } from "@/components/layout/sidebar";
 import { useWorkspace } from "@/components/providers/workspace-provider";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Badge } from "@/components/ui/badge";
+import { clearShellCaches } from "@/lib/pwa/cache";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -55,6 +56,8 @@ export function Header() {
   function handleSignOut() {
     startSignOut(async () => {
       await signOutAction();
+      // Drop cached HTML for this user; keep the IndexedDB sale queue intact.
+      await clearShellCaches();
       router.replace("/login");
       router.refresh();
     });

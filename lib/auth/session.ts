@@ -18,6 +18,7 @@ interface BranchRow {
   name: string;
   city: string | null;
   address: string;
+  phone: string | null;
   open_time: string | null;
   close_time: string | null;
   is_active: boolean;
@@ -53,6 +54,7 @@ function toWorkspaceBranch(row: BranchRow): WorkspaceBranch {
     name: row.name,
     city: row.city ?? "",
     address: row.address,
+    phone: row.phone ?? "",
     openHours: toOpenHours(row.open_time, row.close_time),
     isOpen: row.is_active,
   };
@@ -91,7 +93,7 @@ export async function getSessionContext(): Promise<SessionContext | null> {
 
     const { data: branchRows } = await supabase
       .from("branches")
-      .select("id, name, city, address, open_time, close_time, is_active")
+      .select("id, name, city, address, phone, open_time, close_time, is_active")
       .order("name")
       .returns<BranchRow[]>();
 

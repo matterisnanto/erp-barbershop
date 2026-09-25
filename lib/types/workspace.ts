@@ -11,6 +11,7 @@ export interface WorkspaceBranch {
   name: string;
   city: string;
   address: string;
+  phone: string;
   openHours: string;
   isOpen: boolean;
 }

@@ -34,6 +34,20 @@ export function roleLabel(role: UserRole): string {
   return ROLE_LABELS[role];
 }
 
+/**
+ * Roles allowed to authorise sensitive POS actions (void, refund, manual
+ * discount above the limit). Mirrors the SQL guard on `transactions`.
+ */
+export const MANAGER_ROLES: UserRole[] = [
+  "SUPER_ADMIN",
+  "AREA_MANAGER",
+  "BRANCH_MANAGER",
+];
+
+export function isManagerRole(role: UserRole | null | undefined): boolean {
+  return role ? MANAGER_ROLES.includes(role) : false;
+}
+
 /** Landing route per role after sign-in. */
 export const ROLE_HOME: Record<UserRole, string> = {
   SUPER_ADMIN: "/",
@@ -56,6 +70,7 @@ export const PUBLIC_ROUTES = [
   "/company-profile",
   "/login",
   "/forbidden",
+  "/offline",
   "/auth",
 ] as const;
 
