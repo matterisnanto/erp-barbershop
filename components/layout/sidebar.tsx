@@ -143,8 +143,6 @@ export const navSections: NavSection[] = [
         label: "Executive Report",
         href: "/reports",
         icon: BarChart3,
-        soon: true,
-        badge: "Fase 8",
       },
     ],
   },
