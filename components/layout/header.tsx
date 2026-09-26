@@ -7,6 +7,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import {
   Bell,
   ChevronDown,
+  Crown,
   Loader2,
   LogOut,
   Menu,
@@ -24,6 +25,7 @@ import { SidebarContent, navSections } from "@/components/layout/sidebar";
 import { useWorkspace } from "@/components/providers/workspace-provider";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Badge } from "@/components/ui/badge";
+import { USER_ROLES, roleLabel } from "@/lib/auth/rbac";
 import { clearShellCaches } from "@/lib/pwa/cache";
 import {
   DropdownMenu,
@@ -48,7 +50,7 @@ function resolvePageTitle(pathname: string) {
 export function Header() {
   const pathname = usePathname();
   const router = useRouter();
-  const { user, activeBranch, dataSource } = useWorkspace();
+  const { user, activeBranch, dataSource, setUserRole } = useWorkspace();
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [isSigningOut, startSignOut] = useTransition();
   const pageTitle = resolvePageTitle(pathname);
@@ -105,6 +107,40 @@ export function Header() {
         <BranchSwitcher />
 
         <ThemeToggle />
+
+        {dataSource === "demo" && (
+          <DropdownMenu>
+            <DropdownMenuTrigger className="glass-button flex h-11 items-center gap-2 px-3">
+              <Crown className="h-[18px] w-[18px] text-amber-500 dark:text-amber-300" />
+              <span className="hidden text-xs font-semibold text-slate-900 dark:text-white sm:block">
+                Role
+              </span>
+              <ChevronDown className="h-3.5 w-3.5 text-slate-700 dark:text-white" />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-56">
+              <DropdownMenuLabel className="flex items-center gap-2 text-xs">
+                <Crown className="h-3.5 w-3.5 text-amber-500" />
+                Switch Role (Demo)
+              </DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              {USER_ROLES.map((role) => (
+                <DropdownMenuItem
+                  key={role}
+                  onSelect={() => setUserRole(role)}
+                  className="flex items-center gap-2"
+                >
+                  <ShieldCheck
+                    className={`h-4 w-4 ${user.role === role ? "text-cyan-500" : "text-slate-400"}`}
+                  />
+                  <span className="flex-1">{roleLabel(role)}</span>
+                  {user.role === role && (
+                    <Sparkles className="h-3.5 w-3.5 text-cyan-500" />
+                  )}
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        )}
 
         <button
           type="button"

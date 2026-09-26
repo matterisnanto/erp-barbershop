@@ -53,7 +53,7 @@ export interface CurrentUser {
   email: string;
   role: UserRole;
   roleLabel: string;
-  branchId: string;
+  branchId: string | null;
   initials: string;
 }
 
@@ -238,12 +238,12 @@ export const barbers: Barber[] = [
 ];
 
 export const currentUser: CurrentUser = {
-  id: "demo-branch-manager",
+  id: "demo-super-admin",
   name: "Andi Wijaya",
   email: "andi.wijaya@barberx.id",
-  role: "BRANCH_MANAGER",
-  roleLabel: "Branch Manager",
-  branchId: "br-sudirman",
+  role: "SUPER_ADMIN",
+  roleLabel: "Super Admin / Owner",
+  branchId: null,
   initials: "AW",
 };
 

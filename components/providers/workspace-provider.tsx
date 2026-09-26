@@ -1,8 +1,10 @@
 "use client";
 
-import { createContext, useContext, useMemo, useState } from "react";
+import { createContext, useCallback, useContext, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 
+import type { UserRole } from "@/lib/auth/rbac";
+import { roleLabel } from "@/lib/auth/rbac";
 import type {
   DataSource,
   WorkspaceBranch,
@@ -19,6 +21,8 @@ interface WorkspaceContextValue {
   setActiveBranchId: (branchId: string) => void;
   /** "supabase" when a real backend answered, "demo" for fixtures. */
   dataSource: DataSource;
+  /** Override the user role at runtime (demo mode only). */
+  setUserRole: (role: UserRole) => void;
 }
 
 const WorkspaceContext = createContext<WorkspaceContextValue | null>(null);
@@ -52,14 +56,30 @@ interface WorkspaceProviderProps {
  * can stay backend-agnostic.
  */
 export function WorkspaceProvider({
-  user,
+  user: initialUser,
   branches,
   dataSource,
   children,
 }: WorkspaceProviderProps) {
   const [activeBranchId, setActiveBranchId] = useState(
-    user.branchId ?? branches[0]?.id ?? "",
+    initialUser.branchId ?? branches[0]?.id ?? "",
   );
+
+  // Runtime role override — only effective in demo mode.
+  const [overrideRole, setOverrideRole] = useState<UserRole | null>(null);
+
+  const setUserRole = useCallback((role: UserRole) => {
+    setOverrideRole(role);
+  }, []);
+
+  const user = useMemo<WorkspaceUser>(() => {
+    if (!overrideRole) return initialUser;
+    return {
+      ...initialUser,
+      role: overrideRole,
+      roleLabel: roleLabel(overrideRole),
+    };
+  }, [initialUser, overrideRole]);
 
   const value = useMemo<WorkspaceContextValue>(() => {
     const activeBranch =
@@ -74,8 +94,9 @@ export function WorkspaceProvider({
       activeBranchId: activeBranch.id,
       setActiveBranchId,
       dataSource,
+      setUserRole,
     };
-  }, [activeBranchId, branches, dataSource, user]);
+  }, [activeBranchId, branches, dataSource, user, setUserRole]);
 
   return (
     <WorkspaceContext.Provider value={value}>
