@@ -269,6 +269,10 @@ export const ACTION_CATEGORIES: ActionCategory[] = [
       { id: "stock_opname_adjust", label: "Penyesuaian Stok Manual (Stock Opname)", description: "" },
       { id: "stock_transfer_approve", label: "Persetujuan Transfer Stok Antar-Cabang", description: "" },
       { id: "stock_return_vendor", label: "Retur Pembelian ke Supplier (RTV)", description: "" },
+      { id: "inventory_view", label: "Akses Lihat Inventaris", description: "" },
+      { id: "inventory_add", label: "Tambah Barang (Membutuhkan PIN Supervisor)", description: "Membutuhkan PIN Supervisor" },
+      { id: "inventory_edit", label: "Edit Barang (Membutuhkan PIN Supervisor)", description: "Membutuhkan PIN Supervisor" },
+      { id: "inventory_delete", label: "Hapus Barang (Membutuhkan PIN Supervisor)", description: "Membutuhkan PIN Supervisor" },
     ],
   },
   {
@@ -279,6 +283,10 @@ export const ACTION_CATEGORIES: ActionCategory[] = [
       { id: "hrm_attendance_override", label: "Koreksi Jam Absensi GPS / Shift", description: "" },
       { id: "hrm_payroll_approve", label: "Persetujuan & Pencairan Payroll / Komisi", description: "" },
       { id: "hrm_leave_approve", label: "Persetujuan Permohonan Cuti", description: "" },
+      { id: "hrm_view", label: "Akses Lihat Karyawan", description: "" },
+      { id: "hrm_add", label: "Tambah Karyawan Baru (Membutuhkan PIN Supervisor)", description: "Membutuhkan PIN Supervisor" },
+      { id: "hrm_edit", label: "Edit Data & Gaji Karyawan (Membutuhkan PIN Supervisor)", description: "Membutuhkan PIN Supervisor" },
+      { id: "hrm_delete", label: "Hapus / Nonaktifkan Karyawan (Membutuhkan PIN Supervisor)", description: "Membutuhkan PIN Supervisor" },
     ],
   },
   {
@@ -302,15 +310,17 @@ export type ActionPermissionMatrix = Record<string, string[]>;
 
 /** Which actions bypass the PIN gate for each built-in role. */
 export const DEFAULT_ACTION_PERMISSIONS: ActionPermissionMatrix = {
-  SUPER_ADMIN: [...ALL_ACTION_IDS],  // all
-  AREA_MANAGER: [...ALL_ACTION_IDS],  // all
+  SUPER_ADMIN: [...ALL_ACTION_IDS],  // all — bypasses PIN
+  AREA_MANAGER: [...ALL_ACTION_IDS],  // all — bypasses PIN
   BRANCH_MANAGER: [
     "pos_void", "pos_refund", "pos_discount_override", "pos_cash_drawer",
     "stock_opname_adjust", "stock_transfer_approve", "stock_return_vendor",
+    "inventory_view", "inventory_add", "inventory_edit", "inventory_delete",
     "hrm_attendance_override", "hrm_payroll_approve", "hrm_leave_approve",
+    "hrm_view", "hrm_add", "hrm_edit", "hrm_delete",
     "finance_journal_manual", "finance_export_report", "settings_user_branch_mgmt",
   ],
-  CASHIER: ["pos_cash_drawer"],
+  CASHIER: ["pos_cash_drawer", "inventory_view", "hrm_view"],
   BARBER: [],
 };
 

@@ -1,103 +1,278 @@
 "use client";
 
+import { useCallback, useMemo, useState } from "react";
 import { motion } from "framer-motion";
-import { UserCog, Users, Shield, Star } from "lucide-react";
-import { Card, CardContent } from "@/components/ui/card";
+import {
+  Users, UserPlus, Pencil, Trash2, Search, ShieldCheck, Phone, MapPin,
+} from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Select } from "@/components/ui/select";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogClose } from "@/components/ui/dialog";
+import { useToast } from "@/components/ui/toaster";
+import { SupervisorPinModal } from "@/components/ui/supervisor-pin-modal";
 import { cn } from "@/lib/utils";
-import type { UserRole } from "@/lib/auth/rbac";
+import { useWorkspace } from "@/components/providers/workspace-provider";
+import { hasActionPermission } from "@/lib/auth/rbac";
 
 const stagger = { hidden: {}, show: { transition: { staggerChildren: 0.06 } } };
 const up = { hidden: { opacity: 0, y: 16 }, show: { opacity: 1, y: 0, transition: { duration: 0.4 } } };
 
 interface Employee {
-  id: string; name: string; role: UserRole; branch: string; specialty: string;
-  rating: number; commissionTier: string; isActive: boolean; joinDate: string;
+  id: string;
+  nik: string; nama: string; foto: string; cabang: string;
+  jabatan: string; hp: string; status: "AKTIF" | "NONAKTIF" | "CUTI";
+  gaji: number; komisi: number;
 }
 
-const EMPLOYEES: Employee[] = [
-  { id:"e-001", name:"Rizky Pratama", role:"BARBER", branch:"Sudirman", specialty:"Fade & Pompadour", rating:4.9, commissionTier:"Tier 3 — 15%", isActive:true, joinDate:"2023-06-15" },
-  { id:"e-002", name:"Fajar Nugroho", role:"BARBER", branch:"Sudirman", specialty:"Classic Scissor Cut", rating:4.8, commissionTier:"Tier 2 — 12%", isActive:true, joinDate:"2023-09-01" },
-  { id:"e-003", name:"Dimas Saputra", role:"BARBER", branch:"Kemang", specialty:"Textured Crop", rating:4.7, commissionTier:"Tier 2 — 12%", isActive:true, joinDate:"2024-01-10" },
-  { id:"e-004", name:"Bayu Anggara", role:"BARBER", branch:"Dago", specialty:"Korean Two-Block", rating:4.9, commissionTier:"Tier 3 — 15%", isActive:false, joinDate:"2023-03-20" },
-  { id:"e-005", name:"Agus Setiawan", role:"BARBER", branch:"Seminyak", specialty:"Beard Sculpting", rating:4.8, commissionTier:"Tier 3 — 15%", isActive:true, joinDate:"2023-07-01" },
-  { id:"e-006", name:"Sari Dewi", role:"CASHIER", branch:"Sudirman", specialty:"Kasir & POS", rating:4.6, commissionTier:"—", isActive:true, joinDate:"2024-02-15" },
-  { id:"e-007", name:"Nina Kartika", role:"CASHIER", branch:"Kemang", specialty:"Kasir & POS", rating:4.5, commissionTier:"—", isActive:true, joinDate:"2024-04-01" },
-  { id:"e-008", name:"Andi Wijaya", role:"BRANCH_MANAGER", branch:"Sudirman", specialty:"Operasional", rating:4.8, commissionTier:"—", isActive:true, joinDate:"2022-01-01" },
-  { id:"e-009", name:"Rina Marlina", role:"BRANCH_MANAGER", branch:"Kemang", specialty:"Operasional", rating:4.7, commissionTier:"—", isActive:true, joinDate:"2022-06-01" },
-  { id:"e-010", name:"Budi Santoso", role:"BRANCH_MANAGER", branch:"Dago", specialty:"Operasional", rating:4.6, commissionTier:"—", isActive:true, joinDate:"2022-09-01" },
+const INITIAL_EMPLOYEES: Employee[] = [
+  { id:"e-001", nik:"BRB-001", nama:"Andi Saputra", foto:"AS", cabang:"Sudirman", jabatan:"Senior Barber", hp:"081234567890", status:"AKTIF", gaji:5000000, komisi:30 },
+  { id:"e-002", nik:"BRB-002", nama:"Budi Santoso", foto:"BS", cabang:"Kemang", jabatan:"Barber", hp:"081234567891", status:"AKTIF", gaji:4000000, komisi:25 },
+  { id:"e-003", nik:"BRB-003", nama:"Citra Dewi", foto:"CD", cabang:"Sudirman", jabatan:"Cashier", hp:"081234567892", status:"AKTIF", gaji:3500000, komisi:5 },
+  { id:"e-004", nik:"BRB-004", nama:"Dimas Prayogo", foto:"DP", cabang:"Dago", jabatan:"Junior Barber", hp:"081234567893", status:"AKTIF", gaji:3000000, komisi:20 },
+  { id:"e-005", nik:"BRB-005", nama:"Eka Putri", foto:"EP", cabang:"Seminyak", jabatan:"Senior Barber", hp:"081234567894", status:"NONAKTIF", gaji:5000000, komisi:30 },
+  { id:"e-006", nik:"BRB-006", nama:"Fajar Nugroho", foto:"FN", cabang:"Kemang", jabatan:"Manager", hp:"081234567895", status:"AKTIF", gaji:7000000, komisi:10 },
 ];
 
-const roleColor: Record<UserRole, string> = {
-  SUPER_ADMIN: "bg-violet-500/15 text-violet-600 dark:text-violet-400",
-  AREA_MANAGER: "bg-amber-500/15 text-amber-600 dark:text-amber-400",
-  BRANCH_MANAGER: "bg-cyan-500/15 text-cyan-600 dark:text-cyan-400",
-  CASHIER: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400",
-  BARBER: "bg-blue-500/15 text-blue-600 dark:text-blue-400",
-};
-const roleLabel: Record<UserRole, string> = {
-  SUPER_ADMIN: "Super Admin", AREA_MANAGER: "Area Manager", BRANCH_MANAGER: "Branch Manager", CASHIER: "Kasir", BARBER: "Barber",
+const EMPTY_FORM: Omit<Employee, "id"> = {
+  nik: "", nama: "", foto: "", cabang: "Sudirman",
+  jabatan: "Barber", hp: "", status: "AKTIF", gaji: 0, komisi: 0,
 };
 
-function initials(name: string) { return name.split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase(); }
+function fmtRp(n: number) { return `Rp ${n.toLocaleString("id-ID")}`; }
+
+const STATUS_COLORS: Record<string, string> = {
+  AKTIF: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400",
+  NONAKTIF: "bg-red-500/15 text-red-600 dark:text-red-400",
+  CUTI: "bg-amber-500/15 text-amber-600 dark:text-amber-400",
+};
+
 export function EmployeesPageClient() {
-  const active = EMPLOYEES.filter((e) => e.isActive).length;
-  const barbers = EMPLOYEES.filter((e) => e.role === "BARBER").length;
-  const avgRating = (EMPLOYEES.reduce((s, e) => s + e.rating, 0) / EMPLOYEES.length).toFixed(1);
+  const { user, actionPermissionMatrix } = useWorkspace();
+  const { toast } = useToast();
+
+  const [employees, setEmployees] = useState<Employee[]>(INITIAL_EMPLOYEES);
+  const [search, setSearch] = useState("");
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [editId, setEditId] = useState<string | null>(null);
+  const [form, setForm] = useState<Omit<Employee, "id">>(EMPTY_FORM);
+  const [delTarget, setDelTarget] = useState<Employee | null>(null);
+
+  const [pinModalOpen, setPinModalOpen] = useState(false);
+  const [pinAction, setPinAction] = useState<"add" | "edit" | "delete">("add");
+  const [pendingAction, setPendingAction] = useState<(() => void) | null>(null);
+
+  const isSuperAdmin = user.role === "SUPER_ADMIN";
+
+  const set = useCallback((field: string, value: unknown) => setForm((p) => ({ ...p, [field]: value })), []);
+
+  function canAdd() { return isSuperAdmin || hasActionPermission(user.role, "hrm_add", actionPermissionMatrix); }
+  function canEdit() { return isSuperAdmin || hasActionPermission(user.role, "hrm_edit", actionPermissionMatrix); }
+  function canDelete() { return isSuperAdmin || hasActionPermission(user.role, "hrm_delete", actionPermissionMatrix); }
+
+  function openAdd() {
+    if (!canAdd()) { toast("Anda tidak memiliki izin menambah karyawan.", "error"); return; }
+    setForm(EMPTY_FORM); setEditId(null); setPinAction("add");
+    if (isSuperAdmin) { setDialogOpen(true); return; }
+    setPendingAction(() => () => setDialogOpen(true));
+    setPinModalOpen(true);
+  }
+
+  function openEdit(emp: Employee) {
+    if (!canEdit()) { toast("Anda tidak memiliki izin mengedit karyawan.", "error"); return; }
+    setForm({ ...emp }); setEditId(emp.id); setPinAction("edit");
+    if (isSuperAdmin) { setDialogOpen(true); return; }
+    setPendingAction(() => () => setDialogOpen(true));
+    setPinModalOpen(true);
+  }
+
+  function openDelete(emp: Employee) {
+    if (!canDelete()) { toast("Anda tidak memiliki izin menghapus karyawan.", "error"); return; }
+    setPinAction("delete");
+    if (isSuperAdmin) { setDelTarget(emp); return; }
+    setPendingAction(() => () => setDelTarget(emp));
+    setPinModalOpen(true);
+  }
+
+  function handleSave() {
+    if (!form.nama.trim() || !form.nik.trim()) return;
+    if (editId) {
+      setEmployees((p) => p.map((e) => (e.id === editId ? { ...e, ...form } : e)));
+      toast("Data karyawan berhasil diperbarui.", "success");
+    } else {
+      setEmployees((p) => [...p, { id: `e-${Date.now()}`, ...form }]);
+      toast("Karyawan baru berhasil ditambahkan.", "success");
+    }
+    setDialogOpen(false);
+  }
+
+  function handleDelete() {
+    if (delTarget) {
+      setEmployees((p) => p.filter((e) => e.id !== delTarget.id));
+      toast(`Karyawan "${delTarget.nama}" berhasil dihapus/dinonaktifkan.`, "success");
+    }
+    setDelTarget(null);
+  }
+
+  const filtered = useMemo(() => {
+    const q = search.toLowerCase();
+    return employees.filter((e) =>
+      e.nama.toLowerCase().includes(q) || e.nik.toLowerCase().includes(q) || e.jabatan.toLowerCase().includes(q) || e.hp.includes(q)
+    );
+  }, [employees, search]);
+
+  const totalActive = employees.filter((e) => e.status === "AKTIF").length;
+  const avgGaji = employees.length > 0 ? Math.round(employees.reduce((s, e) => s + e.gaji, 0) / employees.length) : 0;
+
+  const PIN_LABELS: Record<string, string> = {
+    add: "Otorisasi PIN: Tambah Karyawan Baru",
+    edit: "Otorisasi PIN: Edit Data Karyawan",
+    delete: "Otorisasi PIN: Hapus/Nonaktifkan Karyawan",
+  };
+
   return (
     <motion.div variants={stagger} initial="hidden" animate="show" className="space-y-6">
-      <motion.div variants={up} className="space-y-1">
-        <h1 className="flex items-center gap-2 text-xl font-bold tracking-tight text-slate-900 dark:text-white">
-          <UserCog className="h-5 w-5 text-cyan-500" /> Manajemen Karyawan
-        </h1>
-        <p className="text-sm text-slate-600 dark:text-slate-400">Database karyawan, komisi tier, dan penugasan cabang.</p>
+      <motion.div variants={up} className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="space-y-1">
+          <h1 className="flex items-center gap-2 text-xl font-bold tracking-tight text-slate-900 dark:text-white">
+            <Users className="h-5 w-5 text-cyan-500" /> Manajemen Karyawan
+          </h1>
+          <p className="text-sm text-slate-600 dark:text-slate-400">Database karyawan, penugasan cabang, komisi, dan status keaktifan.</p>
+        </div>
+        {canAdd() && (
+          <Button variant="primary" onClick={openAdd} className="shrink-0">
+            <UserPlus className="h-4 w-4" /> Tambah Karyawan
+          </Button>
+        )}
       </motion.div>
 
-      <motion.div variants={up} className="grid gap-3 sm:grid-cols-4">
+      <motion.div variants={up} className="grid gap-3 sm:grid-cols-3">
         <Card className="glass-card"><CardContent className="p-4 flex items-center gap-3">
           <div className="grid h-10 w-10 place-items-center rounded-xl bg-white/10 dark:bg-white/5"><Users className="h-5 w-5 text-slate-400" /></div>
-          <div><p className="text-xs text-slate-500 dark:text-slate-400">Total</p><p className="text-2xl font-bold text-slate-900 dark:text-white">{EMPLOYEES.length}</p></div>
+          <div><p className="text-xs text-slate-500">Total Karyawan</p><p className="text-2xl font-bold text-slate-900 dark:text-white">{employees.length}</p></div>
         </CardContent></Card>
         <Card className="glass-card"><CardContent className="p-4 flex items-center gap-3">
-          <div className="grid h-10 w-10 place-items-center rounded-xl bg-emerald-500/15"><Shield className="h-5 w-5 text-emerald-500" /></div>
-          <div><p className="text-xs text-slate-500 dark:text-slate-400">Aktif</p><p className="text-2xl font-bold text-emerald-600 dark:text-emerald-400">{active}</p></div>
+          <div className="grid h-10 w-10 place-items-center rounded-xl bg-emerald-500/15"><ShieldCheck className="h-5 w-5 text-emerald-500" /></div>
+          <div><p className="text-xs text-slate-500">Karyawan Aktif</p><p className="text-2xl font-bold text-emerald-600 dark:text-emerald-400">{totalActive}</p></div>
         </CardContent></Card>
         <Card className="glass-card"><CardContent className="p-4 flex items-center gap-3">
-          <div className="grid h-10 w-10 place-items-center rounded-xl bg-blue-500/15"><UserCog className="h-5 w-5 text-blue-500" /></div>
-          <div><p className="text-xs text-slate-500 dark:text-slate-400">Barber</p><p className="text-2xl font-bold text-blue-600 dark:text-blue-400">{barbers}</p></div>
-        </CardContent></Card>
-        <Card className="glass-card"><CardContent className="p-4 flex items-center gap-3">
-          <div className="grid h-10 w-10 place-items-center rounded-xl bg-amber-500/15"><Star className="h-5 w-5 text-amber-500" /></div>
-          <div><p className="text-xs text-slate-500 dark:text-slate-400">Avg Rating</p><p className="text-2xl font-bold text-amber-600 dark:text-amber-400">★ {avgRating}</p></div>
+          <div className="grid h-10 w-10 place-items-center rounded-xl bg-cyan-500/15"><Users className="h-5 w-5 text-cyan-500" /></div>
+          <div><p className="text-xs text-slate-500">Rata-rata Gaji</p><p className="text-2xl font-bold text-cyan-600 dark:text-cyan-400">{fmtRp(avgGaji)}</p></div>
         </CardContent></Card>
       </motion.div>
+
       <motion.div variants={up}>
         <Card className="glass-card">
-          <CardContent className="p-0">
+          <CardHeader className="pb-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <CardTitle className="text-base">Daftar Karyawan</CardTitle>
+            <div className="relative w-full sm:w-72">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <Input placeholder="Cari nama, NIK, jabatan, HP..." value={search} onChange={(e) => setSearch(e.target.value)} className="pl-10" />
+            </div>
+          </CardHeader>
+          <CardContent>
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
-                <thead><tr className="border-b border-white/10 text-left text-[11px] uppercase tracking-wide text-slate-500 dark:text-slate-400">
-                  <th className="p-4">Karyawan</th><th className="p-4">Role</th><th className="p-4">Cabang</th><th className="p-4">Spesialisasi</th><th className="p-4 text-center">Rating</th><th className="p-4">Komisi</th><th className="p-4 text-center">Status</th>
+                <thead><tr className="border-b border-white/10 text-left text-[11px] uppercase tracking-wide text-slate-500">
+                  <th className="pb-2 pr-4">NIK</th><th className="pb-2 pr-4">Nama</th><th className="pb-2 pr-4">Cabang</th>
+                  <th className="pb-2 pr-4">Jabatan</th><th className="pb-2 pr-4">HP</th>
+                  <th className="pb-2 pr-4">Status</th><th className="pb-2 pr-4 text-right">Gaji</th><th className="pb-2 pr-4 text-right">Komisi</th>
+                  {(canEdit() || canDelete()) && <th className="pb-2 text-right">Aksi</th>}
                 </tr></thead>
-                <tbody>{EMPLOYEES.map((e) => (
-                  <tr key={e.id} className="border-b border-white/5 hover:bg-white/5 transition-colors">
-                    <td className="p-4"><div className="flex items-center gap-3">
-                      <span className={cn("grid h-9 w-9 shrink-0 place-items-center rounded-lg text-xs font-bold text-white", roleColor[e.role])}>{initials(e.name)}</span>
-                      <div><p className="font-semibold text-slate-900 dark:text-white">{e.name}</p><p className="text-[11px] text-slate-500">{e.joinDate}</p></div>
-                    </div></td>
-                    <td className="p-4"><Badge variant="glass" className={cn("text-[10px]", roleColor[e.role])}>{roleLabel[e.role]}</Badge></td>
-                    <td className="p-4 text-slate-600 dark:text-slate-400">{e.branch}</td>
-                    <td className="p-4 text-slate-700 dark:text-slate-300">{e.specialty}</td>
-                    <td className="p-4 text-center"><span className="inline-flex items-center gap-1 text-sm font-bold text-amber-600 dark:text-amber-400">★ {e.rating}</span></td>
-                    <td className="p-4"><Badge variant="glass" className="text-[10px]">{e.commissionTier}</Badge></td>
-                    <td className="p-4 text-center"><Badge variant={e.isActive ? "success" : "glass"} className="text-[10px]">{e.isActive ? "Aktif" : "Nonaktif"}</Badge></td>
+                <tbody>{filtered.map((emp) => (
+                  <tr key={emp.id} className="border-b border-white/5 hover:bg-white/5 transition-colors">
+                    <td className="py-2.5 pr-4 font-mono text-xs text-slate-500">{emp.nik}</td>
+                    <td className="py-2.5 pr-4 font-medium text-slate-900 dark:text-white">
+                      <div className="flex items-center gap-2">
+                        <div className="flex h-7 w-7 items-center justify-center rounded-full bg-cyan-500/15 text-[10px] font-bold text-cyan-600 dark:text-cyan-300">{emp.foto || emp.nama.slice(0,2).toUpperCase()}</div>
+                        {emp.nama}
+                      </div>
+                    </td>
+                    <td className="py-2.5 pr-4 text-slate-600 dark:text-slate-400"><MapPin className="inline h-3 w-3 mr-1" />{emp.cabang}</td>
+                    <td className="py-2.5 pr-4 text-slate-600 dark:text-slate-400">{emp.jabatan}</td>
+                    <td className="py-2.5 pr-4 text-slate-600 dark:text-slate-400"><Phone className="inline h-3 w-3 mr-1" />{emp.hp}</td>
+                    <td className="py-2.5 pr-4"><Badge variant="glass" className={cn("text-[10px]", STATUS_COLORS[emp.status])}>{emp.status}</Badge></td>
+                    <td className="py-2.5 pr-4 text-right tabular-nums text-slate-700 dark:text-slate-300">{fmtRp(emp.gaji)}</td>
+                    <td className="py-2.5 pr-4 text-right tabular-nums text-cyan-600 dark:text-cyan-400">{emp.komisi}%</td>
+                    {(canEdit() || canDelete()) && (
+                      <td className="py-2.5 text-right">
+                        <div className="flex items-center justify-end gap-1">
+                          {canEdit() && <Button variant="ghost" size="sm" onClick={() => openEdit(emp)} title="Edit Karyawan"><Pencil className="h-3.5 w-3.5" /></Button>}
+                          {canDelete() && <Button variant="ghost" size="sm" onClick={() => openDelete(emp)} className="text-red-500 hover:text-red-700" title="Hapus Karyawan"><Trash2 className="h-3.5 w-3.5" /></Button>}
+                        </div>
+                      </td>
+                    )}
                   </tr>
-                ))}</tbody>
+                ))}
+                {filtered.length === 0 && <tr><td colSpan={9} className="px-4 py-12 text-center text-sm text-slate-500">Tidak ada karyawan ditemukan.</td></tr>}
+                </tbody>
               </table>
             </div>
           </CardContent>
         </Card>
       </motion.div>
+
+      <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+        <DialogContent className="sm:max-w-lg">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              {editId ? <Pencil className="h-5 w-5 text-cyan-500" /> : <UserPlus className="h-5 w-5 text-cyan-500" />}
+              {editId ? "Edit Data Karyawan" : "Tambah Karyawan Baru"}
+            </DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4 py-2">
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2"><Label>NIK</Label><Input value={form.nik} onChange={(e) => set("nik", e.target.value)} placeholder="BRB-007" /></div>
+              <div className="space-y-2"><Label>Foto (Inisial)</Label><Input value={form.foto} onChange={(e) => set("foto", e.target.value)} placeholder="AS" maxLength={2} /></div>
+            </div>
+            <div className="space-y-2"><Label>Nama Lengkap</Label><Input value={form.nama} onChange={(e) => set("nama", e.target.value)} placeholder="Andi Saputra" /></div>
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2"><Label>Cabang</Label><Select value={form.cabang} onChange={(e) => set("cabang", e.target.value)}><option value="Sudirman">Sudirman</option><option value="Kemang">Kemang</option><option value="Dago">Dago</option><option value="Seminyak">Seminyak</option></Select></div>
+              <div className="space-y-2"><Label>Jabatan</Label><Select value={form.jabatan} onChange={(e) => set("jabatan", e.target.value)}><option value="Manager">Manager</option><option value="Senior Barber">Senior Barber</option><option value="Barber">Barber</option><option value="Junior Barber">Junior Barber</option><option value="Cashier">Cashier</option><option value="Receptionist">Receptionist</option></Select></div>
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2"><Label>No. HP</Label><Input value={form.hp} onChange={(e) => set("hp", e.target.value)} placeholder="081234567890" /></div>
+              <div className="space-y-2"><Label>Status</Label><Select value={form.status} onChange={(e) => set("status", e.target.value)}><option value="AKTIF">Aktif</option><option value="NONAKTIF">Nonaktif</option><option value="CUTI">Cuti</option></Select></div>
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2"><Label>Gaji Pokok (Rp)</Label><Input type="number" value={form.gaji} onChange={(e) => set("gaji", Number(e.target.value))} /></div>
+              <div className="space-y-2"><Label>Komisi (%)</Label><Input type="number" value={form.komisi} onChange={(e) => set("komisi", Number(e.target.value))} /></div>
+            </div>
+          </div>
+          <DialogFooter>
+            <DialogClose asChild><Button variant="ghost">Batal</Button></DialogClose>
+            <Button variant="primary" onClick={handleSave}>{editId ? "Simpan Perubahan" : "Tambah Karyawan"}</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={!!delTarget} onOpenChange={(o) => { if (!o) setDelTarget(null); }}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2 text-red-600 dark:text-red-400">
+              <Trash2 className="h-5 w-5" /> Hapus / Nonaktifkan Karyawan?
+            </DialogTitle>
+          </DialogHeader>
+          <p className="text-sm text-slate-600 dark:text-slate-400">
+            Anda yakin ingin menghapus karyawan <span className="font-semibold text-slate-900 dark:text-white">&ldquo;{delTarget?.nama}&rdquo;</span> (NIK: {delTarget?.nik})?
+          </p>
+          <DialogFooter>
+            <DialogClose asChild><Button variant="ghost">Batal</Button></DialogClose>
+            <DialogClose asChild><Button variant="destructive" onClick={handleDelete}>Hapus Karyawan</Button></DialogClose>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <SupervisorPinModal
+        open={pinModalOpen}
+        onOpenChange={setPinModalOpen}
+        actionId={`hrm_${pinAction}`}
+        actionLabel={PIN_LABELS[pinAction]}
+        onAuthorized={() => { pendingAction?.(); setPendingAction(null); }}
+      />
     </motion.div>
   );
 }
