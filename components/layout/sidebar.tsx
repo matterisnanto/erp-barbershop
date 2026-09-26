@@ -139,15 +139,11 @@ export const navSections: NavSection[] = [
         label: "CRM & Membership",
         href: "/crm",
         icon: Contact,
-        soon: true,
-        badge: "Fase 7",
       },
       {
         label: "Quality Control",
         href: "/quality-control",
         icon: ClipboardCheck,
-        soon: true,
-        badge: "Fase 7",
       },
       {
         label: "Executive Report",
