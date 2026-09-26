@@ -103,8 +103,6 @@ export const navSections: NavSection[] = [
         label: "Payroll & Komisi",
         href: "/hrm/payroll",
         icon: CalendarClock,
-        soon: true,
-        badge: "Fase 6",
       },
       {
         label: "Barber Portal",
@@ -115,8 +113,6 @@ export const navSections: NavSection[] = [
         label: "Manajemen Karyawan",
         href: "/hrm/employees",
         icon: UserCog,
-        soon: true,
-        badge: "Fase 6",
       },
     ],
   },

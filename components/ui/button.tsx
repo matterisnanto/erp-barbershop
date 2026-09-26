@@ -13,9 +13,9 @@ const buttonVariants = cva(
           "rounded-xl border border-white/20 bg-gradient-to-r from-cyan-500 to-blue-600 text-white shadow-lg shadow-cyan-500/20 hover:brightness-110",
         glass: "glass-button",
         outline:
-          "rounded-xl border border-slate-900/10 bg-transparent text-slate-900 hover:bg-white/20 dark:border-white/20 dark:text-white",
+          "rounded-xl border border-slate-300/50 bg-transparent text-slate-900 hover:bg-slate-100 dark:border-white/20 dark:text-white dark:hover:bg-white/10",
         ghost:
-          "rounded-xl text-slate-700 hover:bg-white/20 dark:text-slate-200 dark:hover:bg-white/10",
+          "rounded-xl text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-white/10",
         destructive:
           "rounded-xl bg-red-500/90 text-white shadow-md hover:bg-red-500",
         link: "text-cyan-600 underline-offset-4 hover:underline dark:text-cyan-300",
