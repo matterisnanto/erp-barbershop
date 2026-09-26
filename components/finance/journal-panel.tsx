@@ -2,11 +2,13 @@
 
 import { useState } from "react";
 import { motion, type Variants } from "framer-motion";
-import { ChevronDown, ChevronRight, CheckCircle2, AlertCircle, FileText } from "lucide-react";
+import { ChevronDown, ChevronRight, CheckCircle2, AlertCircle, FileText, Plus } from "lucide-react";
 
+import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { ManualJournalForm } from "@/components/finance/manual-journal-form";
 import { DEMO_JOURNAL_ENTRIES } from "@/lib/finance/demo";
 import { JOURNAL_SOURCE_META } from "@/lib/finance/rules";
 import { formatRupiah, formatDate } from "@/lib/utils";
@@ -21,6 +23,7 @@ export function JournalPanel() {
   const [search, setSearch] = useState("");
   const [sourceFilter, setSourceFilter] = useState<string>("ALL");
   const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [formOpen, setFormOpen] = useState(false);
 
   const entries = DEMO_JOURNAL_ENTRIES.filter((e) => {
     if (sourceFilter !== "ALL" && e.source !== sourceFilter) return false;
@@ -34,6 +37,7 @@ export function JournalPanel() {
   const sourceOptions = ["ALL", "POS_SALE", "PURCHASE_ORDER", "PURCHASE_RETURN", "PAYROLL", "ASSET_PURCHASE", "ASSET_DEPRECIATION", "MANUAL"] as const;
 
   return (
+    <>
     <motion.div variants={fadeUp} initial="hidden" animate="show" className="space-y-4">
       <Card className="glass-card">
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-4">
@@ -42,6 +46,7 @@ export function JournalPanel() {
             Jurnal Umum
           </CardTitle>
           <Badge variant="glass" className="text-[10px]">{entries.length} entri</Badge>
+          <Button variant="glass" size="sm" onClick={() => setFormOpen(true)}><Plus className="h-3 w-3" /> Buat Jurnal Manual</Button>
         </CardHeader>
         <CardContent className="space-y-3">
           <div className="flex gap-2">
@@ -98,5 +103,7 @@ export function JournalPanel() {
         </CardContent>
       </Card>
     </motion.div>
+    <ManualJournalForm open={formOpen} onOpenChange={setFormOpen} />
+    </>
   );
 }

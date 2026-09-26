@@ -2,10 +2,12 @@
 
 import { useState } from "react";
 import { motion, type Variants } from "framer-motion";
-import { Crown, CreditCard, Scissors, AlertTriangle, CheckCircle2 } from "lucide-react";
+import { Crown, CreditCard, Scissors, AlertTriangle, CheckCircle2, Plus } from "lucide-react";
 
+import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { MembershipPurchaseDialog } from "@/components/crm/membership-purchase-dialog";
 import { DEMO_MEMBERSHIP_PACKAGES, DEMO_SUBSCRIPTIONS } from "@/lib/crm/demo";
 import { PERIOD_META, deductMembershipSession } from "@/lib/crm/rules";
 import { formatRupiah, formatDate } from "@/lib/utils";
@@ -17,17 +19,22 @@ type Tab = "PACKAGES" | "SUBSCRIPTIONS";
 
 export function MembershipPanel() {
   const [tab, setTab] = useState<Tab>("PACKAGES");
+  const [purchaseOpen, setPurchaseOpen] = useState(false);
   return (
     <motion.div variants={fv} initial="hidden" animate="show" className="space-y-4">
-      <div className="flex gap-2">
-        {[{ id: "PACKAGES" as Tab, label: "Paket Membership" }, { id: "SUBSCRIPTIONS" as Tab, label: "Langganan Aktif" }].map((t) => (
-          <button key={t.id} onClick={() => setTab(t.id)} className={cn("rounded-xl px-4 py-2 text-xs font-semibold transition-all", tab === t.id ? "bg-cyan-500/20 text-cyan-700 dark:text-cyan-300 border border-cyan-400/30" : "glass-button text-slate-700 dark:text-slate-300")}>
-            {t.label}
-          </button>
-        ))}
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex gap-2">
+          {[{ id: "PACKAGES" as Tab, label: "Paket Membership" }, { id: "SUBSCRIPTIONS" as Tab, label: "Langganan Aktif" }].map((t) => (
+            <button key={t.id} onClick={() => setTab(t.id)} className={cn("rounded-xl px-4 py-2 text-xs font-semibold transition-all", tab === t.id ? "bg-cyan-500/20 text-cyan-700 dark:text-cyan-300 border border-cyan-400/30" : "glass-button text-slate-700 dark:text-slate-300")}>
+              {t.label}
+            </button>
+          ))}
+        </div>
+        <Button variant="glass" size="sm" onClick={() => setPurchaseOpen(true)}><Plus className="h-3 w-3" /> Beli Membership</Button>
       </div>
       {tab === "PACKAGES" && <PackagesView />}
       {tab === "SUBSCRIPTIONS" && <SubscriptionsView />}
+      <MembershipPurchaseDialog open={purchaseOpen} onOpenChange={setPurchaseOpen} />
     </motion.div>
   );
 }

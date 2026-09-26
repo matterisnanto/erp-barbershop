@@ -6,9 +6,13 @@ import { ClipboardCheck, CheckCircle2, XCircle, MinusCircle, AlertTriangle, Shie
 
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { SupervisorPinModal } from "@/components/ui/supervisor-pin-modal";
 import { DEMO_SOP_INSPECTIONS } from "@/lib/quality-control/demo";
 import { DEFAULT_SOP_CHECKLIST, SOP_CATEGORY_META, inspectionPassRate } from "@/lib/quality-control/rules";
 import { formatDate } from "@/lib/utils";
+import { useWorkspace } from "@/components/providers/workspace-provider";
+import { hasActionPermission } from "@/lib/auth/rbac";
+import { useToast } from "@/components/ui/toaster";
 import { cn } from "@/lib/utils";
 import type { SOPCategory, ChecklistStatus } from "@/lib/quality-control/types";
 
@@ -79,14 +83,26 @@ function InspectionHistory() {
 const CATEGORIES: SOPCategory[] = ["HYGIENE", "SANITASI_ALAT", "KEBERSIHAN_RUANGAN", "PROTOKOL_K3", "PELAYANAN_PELANGGAN"];
 
 function SOPChecklistForm() {
+  const { user, actionPermissionMatrix } = useWorkspace();
+  const { toast } = useToast();
+  const isSuperAdmin = user.role === "SUPER_ADMIN";
   const [statuses, setStatuses] = useState<Record<string, ChecklistStatus>>({});
   const [notes, setNotes] = useState<Record<string, string>>({});
   const [submitted, setSubmitted] = useState(false);
+  const [pinOpen, setPinOpen] = useState(false);
+  const [pendingAction, setPendingAction] = useState<(() => void) | null>(null);
   const setStatus = (itemId: string, status: ChecklistStatus) => setStatuses((prev) => ({ ...prev, [itemId]: status }));
   const totalChecked = Object.keys(statuses).length;
   const passedCount = Object.values(statuses).filter((s) => s === "PASS").length;
   const failedCount = Object.values(statuses).filter((s) => s === "FAIL").length;
+  function handleSave() {
+    if (!(isSuperAdmin || hasActionPermission(user.role, "qc_add", actionPermissionMatrix))) { toast("Tidak memiliki izin.", "error"); return; }
+    const doSave = () => { setSubmitted(true); toast("Hasil inspeksi SOP berhasil disimpan.", "success"); };
+    if (isSuperAdmin) { doSave(); return; }
+    setPendingAction(() => doSave); setPinOpen(true);
+  }
   return (
+    <>
     <Card className="glass-card">
       <CardHeader className="pb-4">
         <CardTitle className="flex items-center gap-2 text-base">
@@ -141,11 +157,13 @@ function SOPChecklistForm() {
           </div>
         )}
         {totalChecked === DEFAULT_SOP_CHECKLIST.length && (
-          <button onClick={() => setSubmitted(true)} className={cn("w-full rounded-xl px-4 py-2 text-xs font-semibold transition-all", submitted ? "bg-emerald-500/20 text-emerald-700 border border-emerald-400/30" : "bg-cyan-500/20 text-cyan-700 dark:text-cyan-300 border border-cyan-400/30 hover:bg-cyan-500/30")}>
+          <button onClick={handleSave} className={cn("w-full rounded-xl px-4 py-2 text-xs font-semibold transition-all", submitted ? "bg-emerald-500/20 text-emerald-700 border border-emerald-400/30" : "bg-cyan-500/20 text-cyan-700 dark:text-cyan-300 border border-cyan-400/30 hover:bg-cyan-500/30")}>
             {submitted ? "✓ Tersimpan" : "Simpan Hasil Inspeksi"}
           </button>
         )}
       </CardContent>
     </Card>
+    <SupervisorPinModal open={pinOpen} onOpenChange={setPinOpen} actionId="qc_sop_inspection" actionLabel="Menyimpan Hasil Inspeksi SOP" onAuthorized={() => { pendingAction?.(); setPendingAction(null); }} />
+    </>
   );
 }

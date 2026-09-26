@@ -2,11 +2,12 @@
 
 import { useState } from "react";
 import { motion, type Variants } from "framer-motion";
-import { Star, MessageSquare } from "lucide-react";
+import { Star, MessageSquare, MessageSquareReply } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { ManagerResponseDialog } from "@/components/quality-control/manager-response-dialog";
 import { DEMO_REVIEWS } from "@/lib/quality-control/demo";
 import { formatDate } from "@/lib/utils";
 import { cn } from "@/lib/utils";
@@ -27,6 +28,7 @@ function Stars({ rating }: { rating: StarRating }) {
 export function ReviewPanel() {
   const [search, setSearch] = useState("");
   const [filterRating, setFilterRating] = useState<StarRating | null>(null);
+  const [responseReview, setResponseReview] = useState<ServiceReview | null>(null);
 
   const reviews = DEMO_REVIEWS.filter((r) => {
     if (filterRating && r.rating !== filterRating) return false;
@@ -41,6 +43,7 @@ export function ReviewPanel() {
   const flaggedCount = DEMO_REVIEWS.filter((r) => r.status === "FLAGGED").length;
 
   return (
+    <>
     <motion.div variants={fv} initial="hidden" animate="show" className="space-y-4">
       <div className="grid gap-3 sm:grid-cols-3">
         <Card className="glass-card p-3">
@@ -79,16 +82,18 @@ export function ReviewPanel() {
             ))}
           </div>
           <div className="space-y-2">
-            {reviews.map((r) => <ReviewCard key={r.id} review={r} />)}
+            {reviews.map((r) => <ReviewCard key={r.id} review={r} onRespond={(rev) => setResponseReview(rev)} />)}
             {reviews.length === 0 && <p className="py-6 text-center text-xs text-slate-500">Tidak ada ulasan ditemukan.</p>}
           </div>
         </CardContent>
       </Card>
     </motion.div>
+    <ManagerResponseDialog open={!!responseReview} onOpenChange={(o) => { if (!o) setResponseReview(null); }} review={responseReview} />
+    </>
   );
 }
 
-function ReviewCard({ review }: { review: ServiceReview }) {
+function ReviewCard({ review, onRespond }: { review: ServiceReview; onRespond?: (r: ServiceReview) => void }) {
   const isLow = review.rating < 3;
   return (
     <div className={cn("rounded-xl border p-3", isLow ? "border-red-400/20 bg-red-400/5" : "border-white/10 bg-white/5")}>
@@ -111,6 +116,11 @@ function ReviewCard({ review }: { review: ServiceReview }) {
           <span className="font-semibold text-cyan-600 dark:text-cyan-400">Balasan Manager: </span>
           <span className="text-slate-600 dark:text-slate-400">{review.managerResponse}</span>
         </div>
+      )}
+      {!review.managerResponse && onRespond && (
+        <button onClick={() => onRespond(review)} className="mt-2 flex items-center gap-1 rounded-lg px-2 py-1 text-[10px] font-medium text-cyan-600 dark:text-cyan-400 transition-colors hover:bg-cyan-500/10">
+          <MessageSquareReply className="h-3 w-3" /> Respon Manager
+        </button>
       )}
       {isLow && (
         <div className="mt-2 flex items-center gap-1.5 text-[10px] text-amber-600 dark:text-amber-400">

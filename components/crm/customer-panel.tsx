@@ -2,22 +2,53 @@
 
 import { useState } from "react";
 import { motion, type Variants } from "framer-motion";
-import { Users, Search, Phone } from "lucide-react";
+import { Users, Search, Phone, Plus, Pencil, Trash2 } from "lucide-react";
 
+import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogClose } from "@/components/ui/dialog";
+import { useToast } from "@/components/ui/toaster";
+import { SupervisorPinModal } from "@/components/ui/supervisor-pin-modal";
+import { CustomerFormDialog } from "@/components/crm/customer-form-dialog";
 import { DEMO_CUSTOMERS, DEMO_LOYALTY_TRANSACTIONS } from "@/lib/crm/demo";
 import { TIER_THRESHOLDS } from "@/lib/crm/rules";
 import { formatDate } from "@/lib/utils";
+import { useWorkspace } from "@/components/providers/workspace-provider";
+import { hasActionPermission } from "@/lib/auth/rbac";
 import { cn } from "@/lib/utils";
 import type { Customer, CustomerTier } from "@/lib/crm/types";
 
 const fv: Variants = { hidden: { opacity: 0, y: 12 }, show: { opacity: 1, y: 0, transition: { duration: 0.35 } } };
 
 export function CustomerPanel() {
+  const { user, actionPermissionMatrix } = useWorkspace();
+  const { toast } = useToast();
+  const isSuperAdmin = user.role === "SUPER_ADMIN";
   const [search, setSearch] = useState("");
   const [selectedTier, setSelectedTier] = useState<CustomerTier | null>(null);
+  const [formOpen, setFormOpen] = useState(false);
+  const [editCustomer, setEditCustomer] = useState<Customer | null>(null);
+  const [delTarget, setDelTarget] = useState<Customer | null>(null);
+  const [pinOpen, setPinOpen] = useState(false);
+  const [pendingAction, setPendingAction] = useState<(() => void) | null>(null);
+
+  function openAdd() {
+    if (!(isSuperAdmin || hasActionPermission(user.role, "crm_add", actionPermissionMatrix))) { toast("Tidak memiliki izin.", "error"); return; }
+    setEditCustomer(null); setFormOpen(true);
+  }
+  function openEdit(c: Customer) {
+    if (!(isSuperAdmin || hasActionPermission(user.role, "crm_edit", actionPermissionMatrix))) { toast("Tidak memiliki izin.", "error"); return; }
+    setEditCustomer(c); setFormOpen(true);
+  }
+  function openDelete(c: Customer) {
+    if (!(isSuperAdmin || hasActionPermission(user.role, "crm_delete", actionPermissionMatrix))) { toast("Tidak memiliki izin.", "error"); return; }
+    const doDel = () => { setDelTarget(c); };
+    if (isSuperAdmin) { doDel(); return; }
+    setPendingAction(() => doDel); setPinOpen(true);
+  }
+  function confirmDelete() { toast("Data pelanggan berhasil dihapus.", "success"); setDelTarget(null); }
 
   const customers = DEMO_CUSTOMERS.filter((c) => {
     if (!c.isActive) return false;
@@ -30,6 +61,7 @@ export function CustomerPanel() {
   });
 
   return (
+    <>
     <motion.div variants={fv} initial="hidden" animate="show" className="space-y-4">
       <Card className="glass-card">
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-4">
@@ -37,6 +69,7 @@ export function CustomerPanel() {
             <Users className="h-4 w-4 text-cyan-500" />
             Database Pelanggan
           </CardTitle>
+          <Button variant="glass" size="sm" onClick={openAdd}><Plus className="h-3 w-3" /> Tambah Pelanggan</Button>
         </CardHeader>
         <CardContent className="space-y-3">
           <div className="relative">
@@ -54,16 +87,25 @@ export function CustomerPanel() {
             })}
           </div>
           <div className="space-y-1">
-            {customers.map((c) => <CustomerRow key={c.id} customer={c} />)}
+            {customers.map((c) => <CustomerRow key={c.id} customer={c} onEdit={openEdit} onDelete={openDelete} />)}
             {customers.length === 0 && <p className="py-6 text-center text-xs text-slate-500">Tidak ada pelanggan ditemukan.</p>}
           </div>
         </CardContent>
       </Card>
     </motion.div>
+    <CustomerFormDialog open={formOpen} onOpenChange={setFormOpen} editCustomer={editCustomer} />
+    <Dialog open={!!delTarget} onOpenChange={(o) => { if (!o) setDelTarget(null); }}>
+      <DialogContent className="max-w-sm"><DialogHeader><DialogTitle className="text-red-600 dark:text-red-400">Hapus Data Pelanggan?</DialogTitle></DialogHeader>
+        <p className="text-sm text-slate-600 dark:text-slate-400">Yakin ingin menghapus data <strong>{delTarget?.name}</strong>?</p>
+        <DialogFooter><DialogClose asChild><Button variant="ghost">Batal</Button></DialogClose><DialogClose asChild><Button variant="destructive" onClick={confirmDelete}>Hapus</Button></DialogClose></DialogFooter>
+      </DialogContent>
+    </Dialog>
+    <SupervisorPinModal open={pinOpen} onOpenChange={setPinOpen} actionId="crm_delete" actionLabel="Hapus Data Pelanggan" onAuthorized={() => { pendingAction?.(); setPendingAction(null); }} />
+    </>
   );
 }
 
-function CustomerRow({ customer }: { customer: Customer }) {
+function CustomerRow({ customer, onEdit, onDelete }: { customer: Customer; onEdit?: (c: Customer) => void; onDelete?: (c: Customer) => void }) {
   const [expanded, setExpanded] = useState(false);
   const tierMeta = TIER_THRESHOLDS[customer.tier];
   const txns = DEMO_LOYALTY_TRANSACTIONS.filter((t) => t.customerId === customer.id);
@@ -90,6 +132,10 @@ function CustomerRow({ customer }: { customer: Customer }) {
       </div>
       {expanded && (
         <div className="mt-3 space-y-2 border-t border-white/10 pt-3">
+          <div className="flex items-center gap-2 mb-2">
+            {onEdit && <button onClick={() => onEdit(customer)} className="flex items-center gap-1 rounded-lg px-2 py-1 text-[10px] font-medium text-cyan-600 dark:text-cyan-400 hover:bg-cyan-500/10 transition-colors"><Pencil className="h-3 w-3" /> Edit</button>}
+            {onDelete && <button onClick={() => onDelete(customer)} className="flex items-center gap-1 rounded-lg px-2 py-1 text-[10px] font-medium text-red-600 dark:text-red-400 hover:bg-red-500/10 transition-colors"><Trash2 className="h-3 w-3" /> Hapus</button>}
+          </div>
           <div className="grid grid-cols-2 gap-2 text-[11px]">
             <div><span className="text-slate-500">Email: </span><span className="text-slate-700 dark:text-slate-300">{customer.email ?? "-"}</span></div>
             <div><span className="text-slate-500">Cabang: </span><span className="text-slate-700 dark:text-slate-300">{customer.registeredBranchName}</span></div>
