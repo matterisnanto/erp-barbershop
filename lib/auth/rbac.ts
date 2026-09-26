@@ -231,3 +231,96 @@ export function homePathForRole(role: UserRole | null): string {
 export function canAccessModule(role: UserRole, href: string): boolean {
   return canAccessPath(role, href);
 }
+
+// ─── Granular Action-Level Permissions ────────────────────────────────
+
+export type ActionCategory = {
+  id: string;
+  label: string;
+  module: MenuModule;
+  actions: ActionDef[];
+};
+
+export type ActionDef = {
+  id: string;
+  label: string;
+  description: string;
+  /** When true, authorized roles can execute without extra PIN gate. */
+  bypassPin?: boolean;
+};
+
+export const ACTION_CATEGORIES: ActionCategory[] = [
+  {
+    id: "pos_actions",
+    label: "Modul POS Kasir",
+    module: "pos",
+    actions: [
+      { id: "pos_void", label: "Void / Pembatalan Transaksi", description: "Membutuhkan PIN Manager" },
+      { id: "pos_refund", label: "Refund / Retur Penjualan", description: "Membutuhkan PIN Manager" },
+      { id: "pos_discount_override", label: "Diskon Manual / Override Harga (> 10%)", description: "Membutuhkan PIN Manager" },
+      { id: "pos_cash_drawer", label: "Open Cash Drawer / Rekonsiliasi Kas Harian", description: "" },
+    ],
+  },
+  {
+    id: "stock_actions",
+    label: "Modul Stok & Inventaris",
+    module: "inventory",
+    actions: [
+      { id: "stock_opname_adjust", label: "Penyesuaian Stok Manual (Stock Opname)", description: "" },
+      { id: "stock_transfer_approve", label: "Persetujuan Transfer Stok Antar-Cabang", description: "" },
+      { id: "stock_return_vendor", label: "Retur Pembelian ke Supplier (RTV)", description: "" },
+    ],
+  },
+  {
+    id: "hrm_actions",
+    label: "Modul Karyawan & Payroll",
+    module: "hrm",
+    actions: [
+      { id: "hrm_attendance_override", label: "Koreksi Jam Absensi GPS / Shift", description: "" },
+      { id: "hrm_payroll_approve", label: "Persetujuan & Pencairan Payroll / Komisi", description: "" },
+      { id: "hrm_leave_approve", label: "Persetujuan Permohonan Cuti", description: "" },
+    ],
+  },
+  {
+    id: "finance_actions",
+    label: "Modul Keuangan & Pengaturan",
+    module: "finance",
+    actions: [
+      { id: "finance_journal_manual", label: "Input Jurnal Penyesuaian Manual", description: "" },
+      { id: "finance_export_report", label: "Export Laporan Keuangan (PDF/Excel)", description: "" },
+      { id: "settings_user_branch_mgmt", label: "Tambah / Edit / Hapus Pengguna & Cabang", description: "" },
+    ],
+  },
+];
+
+/** Flat list of all action IDs. */
+export const ALL_ACTION_IDS = ACTION_CATEGORIES.flatMap((cat) =>
+  cat.actions.map((a) => a.id),
+) as readonly string[];
+
+export type ActionPermissionMatrix = Record<string, string[]>;
+
+/** Which actions bypass the PIN gate for each built-in role. */
+export const DEFAULT_ACTION_PERMISSIONS: ActionPermissionMatrix = {
+  SUPER_ADMIN: [...ALL_ACTION_IDS],  // all
+  AREA_MANAGER: [...ALL_ACTION_IDS],  // all
+  BRANCH_MANAGER: [
+    "pos_void", "pos_refund", "pos_discount_override", "pos_cash_drawer",
+    "stock_opname_adjust", "stock_transfer_approve", "stock_return_vendor",
+    "hrm_attendance_override", "hrm_payroll_approve", "hrm_leave_approve",
+    "finance_journal_manual", "finance_export_report", "settings_user_branch_mgmt",
+  ],
+  CASHIER: ["pos_cash_drawer"],
+  BARBER: [],
+};
+
+/** Check whether a role has a specific action permission. */
+export function hasActionPermission(
+  role: string,
+  actionId: string,
+  matrix: ActionPermissionMatrix,
+): boolean {
+  const allowed = matrix[role];
+  if (!allowed) return false;
+  return allowed.includes(actionId);
+}

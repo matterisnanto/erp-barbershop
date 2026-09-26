@@ -18,7 +18,7 @@ import { Select } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogClose } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 import type { MenuModule } from "@/lib/auth/rbac";
-import { USER_ROLES, ROLE_LABELS, MENU_MODULES, MENU_MODULE_LABELS } from "@/lib/auth/rbac";
+import { USER_ROLES, ROLE_LABELS, MENU_MODULES, MENU_MODULE_LABELS, ACTION_CATEGORIES } from "@/lib/auth/rbac";
 import { branches } from "@/lib/mock-data";
 import { useWorkspace, type CustomRole } from "@/components/providers/workspace-provider";
 
@@ -75,6 +75,7 @@ function TabBtn({ active, onClick, children }: { active: boolean; onClick: () =>
 export function UsersPageClient() {
   const {
     permissionMatrix, setRolePermissions,
+    actionPermissionMatrix, setRoleActionPermissions,
     customRoles, addCustomRole, updateCustomRole, deleteCustomRole,
     allRoleKeys, getRoleLabel,
   } = useWorkspace();
@@ -95,6 +96,7 @@ export function UsersPageClient() {
   const [roleEditId, setRoleEditId] = useState<string | null>(null);
   const [roleName, setRoleName] = useState("");
   const [rolePerms, setRolePerms] = useState<MenuModule[]>([]);
+  const [roleActionPerms, setRoleActionPerms] = useState<string[]>([]);
   const [roleDelTarget, setRoleDelTarget] = useState<CustomRole | null>(null);
 
   const set = useCallback((field: string, value: unknown) => setForm((p) => ({ ...p, [field]: value })), []);
@@ -122,25 +124,30 @@ export function UsersPageClient() {
   }, [list, search, getRoleLabel]);
 
   // Role CRUD handlers
-  function openRoleAdd() { setRoleEditId(null); setRoleName(""); setRolePerms([]); setRoleDialogOpen(true); }
-  function openRoleEdit(r: CustomRole) { setRoleEditId(r.id); setRoleName(r.label); setRolePerms([...r.permissions]); setRoleDialogOpen(true); }
+  function openRoleAdd() { setRoleEditId(null); setRoleName(""); setRolePerms([]); setRoleActionPerms([]); setRoleDialogOpen(true); }
+  function openRoleEdit(r: CustomRole) { setRoleEditId(r.id); setRoleName(r.label); setRolePerms([...r.permissions]); setRoleActionPerms([...(r.actionPermissions ?? [])]); setRoleDialogOpen(true); }
   function openRoleEditBuiltIn(key: string) {
     setRoleEditId(key); setRoleName(ROLE_LABELS[key as keyof typeof ROLE_LABELS] ?? key);
-    setRolePerms([...(permissionMatrix[key] ?? [])]); setRoleDialogOpen(true);
+    setRolePerms([...(permissionMatrix[key] ?? [])]); setRoleActionPerms([...(actionPermissionMatrix[key] ?? [])]); setRoleDialogOpen(true);
   }
   function togglePerm(m: MenuModule) { setRolePerms((p) => p.includes(m) ? p.filter((x) => x !== m) : [...p, m]); }
   function selectAllPerms() { setRolePerms([...MENU_MODULES]); }
   function clearAllPerms() { setRolePerms([]); }
+  function toggleActionPerm(actionId: string) { setRoleActionPerms((p) => p.includes(actionId) ? p.filter((x) => x !== actionId) : [...p, actionId]); }
+  function selectAllActionPerms() { const allIds = ACTION_CATEGORIES.flatMap(c => c.actions.map(a => a.id)); setRoleActionPerms([...allIds]); }
+  function clearAllActionPerms() { setRoleActionPerms([]); }
   function handleRoleSave() {
     if (!roleName.trim()) return;
     if (roleEditId && customRoles.some((r) => r.id === roleEditId)) {
-      updateCustomRole(roleEditId, { label: roleName, permissions: rolePerms });
+      updateCustomRole(roleEditId, { label: roleName, permissions: rolePerms, actionPermissions: roleActionPerms });
       setRolePermissions(roleEditId, rolePerms);
+      setRoleActionPermissions(roleEditId, roleActionPerms);
     } else if (roleEditId && (USER_ROLES as readonly string[]).includes(roleEditId)) {
       setRolePermissions(roleEditId, rolePerms);
+      setRoleActionPermissions(roleEditId, roleActionPerms);
     } else {
       const slug = roleName.toUpperCase().replace(/\s+/g, "_");
-      addCustomRole({ name: slug, label: roleName, permissions: rolePerms });
+      addCustomRole({ name: slug, label: roleName, permissions: rolePerms, actionPermissions: roleActionPerms });
     }
     setRoleDialogOpen(false);
   }
@@ -282,6 +289,7 @@ export function UsersPageClient() {
               const isBuiltIn = (USER_ROLES as readonly string[]).includes(key);
               const isProtected = PROTECTED_ROLES.has(key);
               const perms = permissionMatrix[key] ?? [];
+              const actPerms = actionPermissionMatrix[key] ?? [];
               const colorKey = isBuiltIn ? key : "BARBER";
               return (
                 <Card key={key} className="glass-card border-0 group">
@@ -289,7 +297,7 @@ export function UsersPageClient() {
                     <div className="flex items-start justify-between">
                       <div className="flex items-center gap-2">
                         <div className={cn("grid h-9 w-9 place-items-center rounded-xl", roleColor[colorKey] ?? "bg-slate-500/15 text-slate-500")}><Shield className="h-4 w-4" /></div>
-                        <div><p className="font-semibold text-slate-900 dark:text-white text-sm">{getRoleLabel(key)}</p><p className="text-[10px] text-slate-500">{perms.length} / {MENU_MODULES.length} modul</p></div>
+                        <div><p className="font-semibold text-slate-900 dark:text-white text-sm">{getRoleLabel(key)}</p><p className="text-[10px] text-slate-500">{perms.length}/{MENU_MODULES.length} modul · {actPerms.length}/{ACTION_CATEGORIES.flatMap(c => c.actions).length} aksi</p></div>
                       </div>
                       <div className="flex gap-1 opacity-60 group-hover:opacity-100 transition-opacity">
                         <Button variant="ghost" size="sm" onClick={() => isBuiltIn ? openRoleEditBuiltIn(key) : openRoleEdit(customRoles.find((r) => r.id === key)!)}><Pencil className="h-3.5 w-3.5" /></Button>
@@ -317,7 +325,7 @@ export function UsersPageClient() {
 
           {/* Role Add/Edit Dialog */}
           <Dialog open={roleDialogOpen} onOpenChange={setRoleDialogOpen}>
-            <DialogContent className="sm:max-w-2xl max-h-[85vh] overflow-y-auto">
+            <DialogContent className="sm:max-w-3xl max-h-[85vh] overflow-y-auto">
               <DialogHeader><DialogTitle className="flex items-center gap-2"><KeyRound className="h-5 w-5 text-cyan-500" /> {roleEditId ? "Edit Peran" : "Tambah Peran Baru"}</DialogTitle></DialogHeader>
               <div className="space-y-4 py-2">
                 <div className="space-y-1.5"><Label htmlFor="role-name">Nama Peran</Label>
@@ -337,6 +345,36 @@ export function UsersPageClient() {
                         </button>);
                     })}
                   </div>
+                </div>
+
+                {/* ─── Action Permissions ─── */}
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between">
+                    <Label className="text-base font-semibold">Izin Aksi Kritis (Action Permissions)</Label>
+                    <div className="flex gap-2">
+                      <Button variant="ghost" size="sm" onClick={selectAllActionPerms} className="text-[11px] h-7">Pilih Semua</Button>
+                      <Button variant="ghost" size="sm" onClick={clearAllActionPerms} className="text-[11px] h-7">Hapus Semua</Button>
+                    </div>
+                  </div>
+                  {ACTION_CATEGORIES.map((cat) => (
+                    <div key={cat.id} className="rounded-xl border border-white/10 bg-white/3 p-3 space-y-2 dark:bg-black/10">
+                      <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">{cat.label}</p>
+                      <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+                        {cat.actions.map((a) => {
+                          const has = roleActionPerms.includes(a.id);
+                          return (
+                            <button key={a.id} type="button" onClick={() => toggleActionPerm(a.id)}
+                              className={cn("flex items-center gap-2 rounded-lg border p-2.5 text-left text-xs transition-all",
+                                has ? "border-amber-400/40 bg-amber-500/10 text-amber-700 dark:text-amber-300" : "border-white/10 bg-white/5 text-slate-500 hover:bg-white/10 dark:bg-black/20 dark:text-slate-400")}>
+                              {has ? <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-amber-500" /> : <XCircle className="h-3.5 w-3.5 shrink-0 text-slate-400" />}
+                              <span className="flex-1 font-medium leading-tight">{a.label}</span>
+                              {a.description && <span className="shrink-0 rounded-md bg-amber-400/10 px-1.5 py-0.5 text-[9px] text-amber-600 dark:text-amber-400">PIN</span>}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  ))}
                 </div>
               </div>
               <DialogFooter><DialogClose asChild><Button variant="ghost">Batal</Button></DialogClose>

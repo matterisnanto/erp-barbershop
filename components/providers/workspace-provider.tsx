@@ -3,8 +3,8 @@
 import { createContext, useCallback, useContext, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 
-import type { UserRole, MenuModule, PermissionMatrix } from "@/lib/auth/rbac";
-import { ROLE_LABELS, DEFAULT_PERMISSIONS, USER_ROLES } from "@/lib/auth/rbac";
+import type { UserRole, MenuModule, PermissionMatrix, ActionPermissionMatrix } from "@/lib/auth/rbac";
+import { ROLE_LABELS, DEFAULT_PERMISSIONS, USER_ROLES, DEFAULT_ACTION_PERMISSIONS } from "@/lib/auth/rbac";
 import type {
   DataSource,
   WorkspaceBranch,
@@ -17,6 +17,7 @@ export interface CustomRole {
   name: string;
   label: string;
   permissions: MenuModule[];
+  actionPermissions: string[];
 }
 
 interface WorkspaceContextValue {
@@ -37,6 +38,12 @@ interface WorkspaceContextValue {
   setPermissionMatrix: (matrix: PermissionMatrix) => void;
   /** Update permissions for a single role. */
   setRolePermissions: (roleKey: string, modules: MenuModule[]) => void;
+  /** Full action permission matrix (built-in + custom roles). */
+  actionPermissionMatrix: ActionPermissionMatrix;
+  /** Replace the entire action permission matrix. */
+  setActionPermissionMatrix: (matrix: ActionPermissionMatrix) => void;
+  /** Update action permissions for a single role. */
+  setRoleActionPermissions: (roleKey: string, actionIds: string[]) => void;
   /** Custom roles added by the admin. */
   customRoles: CustomRole[];
   /** Add a new custom role. */
@@ -113,6 +120,21 @@ export function WorkspaceProvider({
     [],
   );
 
+  // ─── Action Permission Matrix state ──────────────────────────────────
+  const [actionPermissionMatrix, setActionPermissionMatrixState] =
+    useState<ActionPermissionMatrix>({ ...DEFAULT_ACTION_PERMISSIONS });
+
+  const setActionPermissionMatrix = useCallback((matrix: ActionPermissionMatrix) => {
+    setActionPermissionMatrixState(matrix);
+  }, []);
+
+  const setRoleActionPermissions = useCallback(
+    (roleKey: string, actionIds: string[]) => {
+      setActionPermissionMatrixState((prev) => ({ ...prev, [roleKey]: actionIds }));
+    },
+    [],
+  );
+
   // ─── Custom Roles state ─────────────────────────────────────────────
   const [customRoles, setCustomRoles] = useState<CustomRole[]>([]);
 
@@ -124,6 +146,10 @@ export function WorkspaceProvider({
       setPermissionMatrixState((prev) => ({
         ...prev,
         [id]: role.permissions,
+      }));
+      setActionPermissionMatrixState((prev) => ({
+        ...prev,
+        [id]: role.actionPermissions ?? [],
       }));
     },
     [],
@@ -147,6 +173,11 @@ export function WorkspaceProvider({
   const deleteCustomRole = useCallback((id: string) => {
     setCustomRoles((prev) => prev.filter((r) => r.id !== id));
     setPermissionMatrixState((prev) => {
+      const next = { ...prev };
+      delete next[id];
+      return next;
+    });
+    setActionPermissionMatrixState((prev) => {
       const next = { ...prev };
       delete next[id];
       return next;
@@ -196,6 +227,9 @@ export function WorkspaceProvider({
       permissionMatrix,
       setPermissionMatrix,
       setRolePermissions,
+      actionPermissionMatrix,
+      setActionPermissionMatrix,
+      setRoleActionPermissions,
       customRoles,
       addCustomRole,
       updateCustomRole,
@@ -206,6 +240,7 @@ export function WorkspaceProvider({
   }, [
     activeBranchId, branches, dataSource, user, setUserRole,
     permissionMatrix, setPermissionMatrix, setRolePermissions,
+    actionPermissionMatrix, setActionPermissionMatrix, setRoleActionPermissions,
     customRoles, addCustomRole, updateCustomRole, deleteCustomRole,
     allRoleKeys, getRoleLabel,
   ]);

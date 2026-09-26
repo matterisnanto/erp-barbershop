@@ -39,6 +39,7 @@ interface CartPanelProps {
   onTaxEnabledChange: (enabled: boolean) => void;
   discountAuthorizationName: string | null;
   onRequestManualDiscount: (percent: number) => void;
+  canApplyDiscount?: boolean;
   onClear: () => void;
   onCheckout: () => void;
   isTaxRate: number;
@@ -64,6 +65,7 @@ export function CartPanel({
   onTaxEnabledChange,
   discountAuthorizationName,
   onRequestManualDiscount,
+  canApplyDiscount = true,
   onClear,
   onCheckout,
   isTaxRate,
@@ -244,11 +246,13 @@ export function CartPanel({
               max={100}
               step={1}
               value={manualDiscountPercent}
+              disabled={!canApplyDiscount}
+              title={canApplyDiscount ? undefined : "Akses terbatas untuk role Anda"}
               onChange={(event) => {
                 const next = Number.parseInt(event.target.value || "0", 10);
                 onManualDiscountChange(Number.isNaN(next) ? 0 : Math.min(100, Math.max(0, next)));
               }}
-              className="glass-input h-10 w-full px-3 text-sm text-slate-900 outline-none dark:text-white"
+              className="glass-input h-10 w-full px-3 text-sm text-slate-900 outline-none dark:text-white disabled:opacity-40 disabled:cursor-not-allowed"
             />
           </div>
           <div className="space-y-2">

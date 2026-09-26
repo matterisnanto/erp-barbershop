@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { AlertTriangle, Scale, Sparkles } from "lucide-react";
+import { AlertTriangle, Scale, Sparkles, ShieldAlert } from "lucide-react";
 
 import { CartPanel } from "@/components/pos/cart-panel";
 import { CashReconciliationDialog } from "@/components/pos/cash-reconciliation-dialog";
@@ -9,11 +9,14 @@ import { CheckoutDialog } from "@/components/pos/checkout-dialog";
 import { ManagerPinDialog } from "@/components/pos/manager-pin-dialog";
 import { ProductGrid } from "@/components/pos/product-grid";
 import { ReceiptDialog } from "@/components/pos/receipt-dialog";
+import { SupervisorPinModal } from "@/components/ui/supervisor-pin-modal";
 import { SyncStatusBar } from "@/components/pos/sync-status-bar";
 import { TransactionHistory } from "@/components/pos/transaction-history";
 import { VoidRefundDialog } from "@/components/pos/void-refund-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { useWorkspace } from "@/components/providers/workspace-provider";
+import { hasActionPermission } from "@/lib/auth/rbac";
 import { requestBackgroundSync } from "@/lib/pwa/background-sync";
 import { newOfflineGuid, todayKey } from "@/lib/pos/dexie/db";
 import {
@@ -90,6 +93,13 @@ export function PosTerminal({
   const dayTransactions = useDayTransactions(branchId);
   const { isOnline, pendingCount, isSyncing, catalogSize, lastMessage, syncNow } =
     useOfflineSync({ branchId });
+  const { user, actionPermissionMatrix } = useWorkspace();
+
+  // Action-level permission checks
+  const canVoid = hasActionPermission(user.role, "pos_void", actionPermissionMatrix);
+  const canRefund = hasActionPermission(user.role, "pos_refund", actionPermissionMatrix);
+  const canDiscountOverride = hasActionPermission(user.role, "pos_discount_override", actionPermissionMatrix);
+  const canCashDrawer = hasActionPermission(user.role, "pos_cash_drawer", actionPermissionMatrix);
 
   const [activeCategory, setActiveCategory] = useState("ALL");
   const [search, setSearch] = useState("");
@@ -111,6 +121,19 @@ export function PosTerminal({
     null,
   );
   const [flash, setFlash] = useState<string | null>(null);
+
+  // Supervisor PIN modal for critical actions when role doesn't have direct permission
+  const [supervisorPinOpen, setSupervisorPinOpen] = useState(false);
+  const [supervisorActionId, setSupervisorActionId] = useState("");
+  const [supervisorActionLabel, setSupervisorActionLabel] = useState("");
+  const [supervisorCallback, setSupervisorCallback] = useState<(() => void) | null>(null);
+
+  function requestSupervisorAuth(actionId: string, actionLabel: string, callback: () => void) {
+    setSupervisorActionId(actionId);
+    setSupervisorActionLabel(actionLabel);
+    setSupervisorCallback(() => callback);
+    setSupervisorPinOpen(true);
+  }
 
   const receiptMeta: ReceiptMeta = { branchName, branchAddress, branchPhone };
   const shiftDate = todayKey();
@@ -321,11 +344,19 @@ export function PosTerminal({
         <Button
           type="button"
           variant="glass"
-          onClick={() => setReconciliationOpen(true)}
+          onClick={() => {
+            if (canCashDrawer) {
+              setReconciliationOpen(true);
+            } else {
+              requestSupervisorAuth("pos_cash_drawer", "Rekonsiliasi Kas Harian", () => setReconciliationOpen(true));
+            }
+          }}
           className="text-slate-900 dark:text-white"
+          title={canCashDrawer ? undefined : "Membutuhkan otorisasi supervisor"}
         >
           <Scale className="h-4 w-4" />
           Rekonsiliasi Kas
+          {!canCashDrawer && <ShieldAlert className="h-3.5 w-3.5 text-amber-500" />}
         </Button>
       </div>
 
@@ -367,12 +398,24 @@ export function PosTerminal({
             transactions={dayTransactions}
             canVoidOnline={mode === "supabase"}
             isOnline={isOnline}
-            onVoid={(transaction) =>
-              setVoidRefundTarget({ transaction, action: "VOID" })
-            }
-            onRefund={(transaction) =>
-              setVoidRefundTarget({ transaction, action: "REFUND" })
-            }
+            canVoid={canVoid}
+            canRefund={canRefund}
+            onVoid={(transaction) => {
+              if (canVoid) {
+                setVoidRefundTarget({ transaction, action: "VOID" });
+              } else {
+                requestSupervisorAuth("pos_void", "Void Transaksi", () =>
+                  setVoidRefundTarget({ transaction, action: "VOID" }));
+              }
+            }}
+            onRefund={(transaction) => {
+              if (canRefund) {
+                setVoidRefundTarget({ transaction, action: "REFUND" });
+              } else {
+                requestSupervisorAuth("pos_refund", "Refund Transaksi", () =>
+                  setVoidRefundTarget({ transaction, action: "REFUND" }));
+              }
+            }}
             onReprint={handleReprint}
           />
         </div>
@@ -396,6 +439,7 @@ export function PosTerminal({
           onTaxEnabledChange={setTaxEnabled}
           discountAuthorizationName={discountAuthorization?.managerName ?? null}
           onRequestManualDiscount={() => setDiscountDialogOpen(true)}
+          canApplyDiscount={canDiscountOverride}
           onClear={resetSale}
           onCheckout={() => setCheckoutOpen(true)}
           isTaxRate={PB1_TAX_RATE}
@@ -464,6 +508,17 @@ export function PosTerminal({
           sebelum pembayaran dapat diselesaikan.
         </p>
       ) : null}
+
+      <SupervisorPinModal
+        open={supervisorPinOpen}
+        onOpenChange={setSupervisorPinOpen}
+        actionId={supervisorActionId}
+        actionLabel={supervisorActionLabel}
+        onAuthorized={() => {
+          supervisorCallback?.();
+          setSupervisorCallback(null);
+        }}
+      />
     </div>
   );
 }

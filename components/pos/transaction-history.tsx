@@ -12,6 +12,10 @@ interface TransactionHistoryProps {
   /** Void/refund need the server to verify the manager PIN. */
   canVoidOnline: boolean;
   isOnline: boolean;
+  /** Whether the current role has direct permission for void. */
+  canVoid?: boolean;
+  /** Whether the current role has direct permission for refund. */
+  canRefund?: boolean;
   onVoid: (transaction: LocalTransaction) => void;
   onRefund: (transaction: LocalTransaction) => void;
   onReprint: (transaction: LocalTransaction) => void;
@@ -35,6 +39,8 @@ export function TransactionHistory({
   transactions,
   canVoidOnline,
   isOnline,
+  canVoid = true,
+  canRefund = true,
   onVoid,
   onRefund,
   onReprint,
@@ -121,21 +127,25 @@ export function TransactionHistory({
                   type="button"
                   variant="ghost"
                   size="icon"
-                  aria-label="Void transaksi"
+                  aria-label={canVoid ? "Void transaksi" : "Void transaksi (butuh otorisasi supervisor)"}
+                  title={canVoid ? undefined : "Membutuhkan otorisasi supervisor"}
                   disabled={transaction.status !== "COMPLETED" || actionsDisabled}
                   onClick={() => onVoid(transaction)}
                 >
                   <Undo2 className="h-4 w-4" />
+                  {!canVoid && <ShieldAlert className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 text-amber-500" />}
                 </Button>
                 <Button
                   type="button"
                   variant="ghost"
                   size="icon"
-                  aria-label="Refund transaksi"
+                  aria-label={canRefund ? "Refund transaksi" : "Refund transaksi (butuh otorisasi supervisor)"}
+                  title={canRefund ? undefined : "Membutuhkan otorisasi supervisor"}
                   disabled={transaction.status !== "COMPLETED" || actionsDisabled}
                   onClick={() => onRefund(transaction)}
                 >
                   <RotateCcw className="h-4 w-4" />
+                  {!canRefund && <ShieldAlert className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 text-amber-500" />}
                 </Button>
               </div>
             </div>
