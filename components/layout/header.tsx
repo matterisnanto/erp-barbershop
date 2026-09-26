@@ -25,7 +25,8 @@ import { SidebarContent, navSections } from "@/components/layout/sidebar";
 import { useWorkspace } from "@/components/providers/workspace-provider";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Badge } from "@/components/ui/badge";
-import { USER_ROLES, roleLabel } from "@/lib/auth/rbac";
+import { cn } from "@/lib/utils";
+import { USER_ROLES } from "@/lib/auth/rbac";
 import { clearShellCaches } from "@/lib/pwa/cache";
 import {
   DropdownMenu,
@@ -50,7 +51,7 @@ function resolvePageTitle(pathname: string) {
 export function Header() {
   const pathname = usePathname();
   const router = useRouter();
-  const { user, activeBranch, dataSource, setUserRole } = useWorkspace();
+  const { user, activeBranch, dataSource, setUserRole, allRoleKeys, getRoleLabel } = useWorkspace();
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [isSigningOut, startSignOut] = useTransition();
   const pageTitle = resolvePageTitle(pathname);
@@ -123,21 +124,27 @@ export function Header() {
                 Switch Role (Demo)
               </DropdownMenuLabel>
               <DropdownMenuSeparator />
-              {USER_ROLES.map((role) => (
+              {allRoleKeys.map((role) => {
+                const isBuiltIn = (USER_ROLES as readonly string[]).includes(role);
+                return (
                 <DropdownMenuItem
                   key={role}
-                  onSelect={() => setUserRole(role)}
-                  className="flex items-center gap-2"
+                  onSelect={() => {
+                    if (isBuiltIn) setUserRole(role as import("@/lib/auth/rbac").UserRole);
+                  }}
+                  className={cn("flex items-center gap-2", !isBuiltIn && "opacity-50 pointer-events-none")}
                 >
                   <ShieldCheck
                     className={`h-4 w-4 ${user.role === role ? "text-cyan-500" : "text-slate-400"}`}
                   />
-                  <span className="flex-1">{roleLabel(role)}</span>
+                  <span className="flex-1">{getRoleLabel(role)}</span>
+                  {!isBuiltIn && <span className="text-[9px] text-slate-400">Custom</span>}
                   {user.role === role && (
                     <Sparkles className="h-3.5 w-3.5 text-cyan-500" />
                   )}
                 </DropdownMenuItem>
-              ))}
+                );
+              })}
             </DropdownMenuContent>
           </DropdownMenu>
         )}

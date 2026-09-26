@@ -29,13 +29,15 @@ import type { LucideIcon } from "lucide-react";
 
 import { useWorkspace } from "@/components/providers/workspace-provider";
 import { Badge } from "@/components/ui/badge";
-import { canAccessModule } from "@/lib/auth/rbac";
+import { canAccessModule, type MenuModule } from "@/lib/auth/rbac";
 import { cn } from "@/lib/utils";
 
 interface NavItem {
   label: string;
   href: string;
   icon: LucideIcon;
+  /** Which permission module gates this item. */
+  module?: MenuModule;
   badge?: string;
   /** Module not implemented yet — rendered disabled with its target phase. */
   soon?: boolean;
@@ -56,7 +58,7 @@ export const navSections: NavSection[] = [
   {
     title: "Ringkasan",
     items: [
-      { label: "Dashboard BI", href: "/", icon: LayoutDashboard },
+      { label: "Dashboard BI", href: "/", icon: LayoutDashboard, module: "dashboard" },
       { label: "Company Profile", href: "/company-profile", icon: Store },
     ],
   },
@@ -67,27 +69,32 @@ export const navSections: NavSection[] = [
         label: "POS Kasir",
         href: "/pos",
         icon: ShoppingCart,
+        module: "pos",
       },
       {
         label: "Purchasing & PO",
         href: "/supply-chain",
         icon: Truck,
         exact: true,
+        module: "supply_chain",
       },
       {
         label: "Retur Pembelian (RTV)",
         href: "/supply-chain/purchase-returns",
         icon: Package,
+        module: "supply_chain",
       },
       {
         label: "Transfer Stok",
         href: "/supply-chain/stock-transfer",
         icon: ArrowRightLeft,
+        module: "supply_chain",
       },
       {
         label: "Inventory",
         href: "/inventory",
         icon: Boxes,
+        module: "inventory",
       },
     ],
   },
@@ -98,21 +105,25 @@ export const navSections: NavSection[] = [
         label: "Absensi GPS",
         href: "/hrm/attendances",
         icon: MapPin,
+        module: "hrm",
       },
       {
         label: "Payroll & Komisi",
         href: "/hrm/payroll",
         icon: CalendarClock,
+        module: "hrm",
       },
       {
         label: "Barber Portal",
         href: "/barber-portal",
         icon: Scissors,
+        module: "barber_portal",
       },
       {
         label: "Manajemen Karyawan",
         href: "/hrm/employees",
         icon: UserCog,
+        module: "hrm",
       },
     ],
   },
@@ -123,26 +134,31 @@ export const navSections: NavSection[] = [
         label: "Finance & Akuntansi",
         href: "/finance",
         icon: Wallet,
+        module: "finance",
       },
       {
         label: "Manajemen Aset",
         href: "/assets",
         icon: BadgeDollarSign,
+        module: "assets",
       },
       {
         label: "CRM & Membership",
         href: "/crm",
         icon: Contact,
+        module: "crm",
       },
       {
         label: "Quality Control",
         href: "/quality-control",
         icon: ClipboardCheck,
+        module: "quality_control",
       },
       {
         label: "Executive Report",
         href: "/reports",
         icon: BarChart3,
+        module: "reports",
       },
     ],
   },
@@ -153,17 +169,20 @@ export const navSections: NavSection[] = [
         label: "Cabang & Outlet",
         href: "/settings/branches",
         icon: Store,
+        module: "settings",
       },
       {
         label: "Pengguna & Role",
         href: "/settings/users",
         icon: Users,
+        module: "settings",
       },
       {
         label: "Preferensi Sistem",
         href: "/settings",
         icon: Settings,
         exact: true,
+        module: "settings",
       },
     ],
   },
@@ -175,16 +194,18 @@ interface SidebarContentProps {
 
 export function SidebarContent({ onNavigate }: SidebarContentProps) {
   const pathname = usePathname();
-  const { user, dataSource } = useWorkspace();
+  const { user, dataSource, permissionMatrix } = useWorkspace();
 
-  // Hide modules the signed-in role cannot open (same rules as middleware).
+  // Hide modules the signed-in role cannot open via the dynamic permission matrix.
   const visibleSections = navSections
     .map((section) => ({
       ...section,
       items: section.items.filter(
         (item) =>
           item.href === "/company-profile" ||
-          canAccessModule(user.role, item.href),
+          !item.module ||
+          canAccessModule(user.role, item.href) ||
+          (permissionMatrix[user.role] ?? []).includes(item.module),
       ),
     }))
     .filter((section) => section.items.length > 0);

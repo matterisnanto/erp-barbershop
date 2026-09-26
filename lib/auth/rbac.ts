@@ -23,6 +23,93 @@ export const ROLE_LABELS: Record<UserRole, string> = {
   BARBER: "Barber / Stylist",
 };
 
+// ─── Dynamic Permission Matrix ───────────────────────────────────────
+/** All menu modules that can be toggled per-role. */
+export const MENU_MODULES = [
+  "dashboard",
+  "pos",
+  "supply_chain",
+  "inventory",
+  "hrm",
+  "barber_portal",
+  "finance",
+  "assets",
+  "crm",
+  "quality_control",
+  "reports",
+  "settings",
+] as const;
+
+export type MenuModule = (typeof MENU_MODULES)[number];
+
+export const MENU_MODULE_LABELS: Record<MenuModule, string> = {
+  dashboard: "Dashboard BI",
+  pos: "POS Kasir",
+  supply_chain: "Stok & Purchasing",
+  inventory: "Stok & Inventaris",
+  hrm: "Karyawan & Payroll",
+  barber_portal: "Barber Portal",
+  finance: "Keuangan",
+  assets: "Aset",
+  crm: "CRM & Membership",
+  quality_control: "QA & Rating",
+  reports: "Laporan Executive",
+  settings: "Pengaturan",
+};
+
+export const MENU_MODULE_ICONS: Record<MenuModule, string> = {
+  dashboard: "LayoutDashboard",
+  pos: "ShoppingCart",
+  supply_chain: "Truck",
+  inventory: "Boxes",
+  hrm: "Users",
+  barber_portal: "Scissors",
+  finance: "Wallet",
+  assets: "BadgeDollarSign",
+  crm: "Contact",
+  quality_control: "ClipboardCheck",
+  reports: "BarChart3",
+  settings: "Settings",
+};
+
+/** Permission matrix: role → allowed menu modules. */
+export type PermissionMatrix = Record<string, MenuModule[]>;
+
+/** Default permissions for the built-in roles. */
+export const DEFAULT_PERMISSIONS: PermissionMatrix = {
+  SUPER_ADMIN: [...MENU_MODULES],                       // all
+  AREA_MANAGER: [
+    "dashboard", "pos", "supply_chain", "inventory", "hrm",
+    "finance", "assets", "crm", "quality_control", "reports", "settings",
+  ],
+  BRANCH_MANAGER: [
+    "dashboard", "pos", "supply_chain", "inventory", "hrm",
+    "barber_portal", "crm", "quality_control", "settings",
+  ],
+  CASHIER: ["pos", "crm"],
+  BARBER: ["barber_portal"],
+};
+
+/** Check whether a role has a specific module permission. */
+export function hasModulePermission(
+  role: string,
+  module: MenuModule,
+  matrix: PermissionMatrix,
+): boolean {
+  const allowed = matrix[role];
+  if (!allowed) return false;
+  return allowed.includes(module);
+}
+
+/** Roles allowed to authorise sensitive POS actions (void, refund, manual
+ *  discount above the limit). Mirrors the SQL guard on `transactions`. */
+export const PROTECTED_ROLES = new Set<string>(["SUPER_ADMIN", "BRANCH_MANAGER"]);
+
+/** Check if a role is protected (cannot be deleted). */
+export function isProtectedRole(role: string): boolean {
+  return PROTECTED_ROLES.has(role);
+}
+
 export function isUserRole(value: unknown): value is UserRole {
   return (
     typeof value === "string" &&

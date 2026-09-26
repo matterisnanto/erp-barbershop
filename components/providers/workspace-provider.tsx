@@ -3,13 +3,21 @@
 import { createContext, useCallback, useContext, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 
-import type { UserRole } from "@/lib/auth/rbac";
-import { roleLabel } from "@/lib/auth/rbac";
+import type { UserRole, MenuModule, PermissionMatrix } from "@/lib/auth/rbac";
+import { ROLE_LABELS, DEFAULT_PERMISSIONS, USER_ROLES } from "@/lib/auth/rbac";
 import type {
   DataSource,
   WorkspaceBranch,
   WorkspaceUser,
 } from "@/lib/types/workspace";
+
+/** A custom role definition managed by the admin. */
+export interface CustomRole {
+  id: string;
+  name: string;
+  label: string;
+  permissions: MenuModule[];
+}
 
 interface WorkspaceContextValue {
   /** Signed-in staff member (real session, or the demo fixture). */
@@ -23,6 +31,24 @@ interface WorkspaceContextValue {
   dataSource: DataSource;
   /** Override the user role at runtime (demo mode only). */
   setUserRole: (role: UserRole) => void;
+  /** Full permission matrix (built-in + custom roles). */
+  permissionMatrix: PermissionMatrix;
+  /** Replace the entire permission matrix. */
+  setPermissionMatrix: (matrix: PermissionMatrix) => void;
+  /** Update permissions for a single role. */
+  setRolePermissions: (roleKey: string, modules: MenuModule[]) => void;
+  /** Custom roles added by the admin. */
+  customRoles: CustomRole[];
+  /** Add a new custom role. */
+  addCustomRole: (role: Omit<CustomRole, "id">) => void;
+  /** Update an existing custom role. */
+  updateCustomRole: (id: string, data: Partial<CustomRole>) => void;
+  /** Delete a custom role (only non-protected). */
+  deleteCustomRole: (id: string) => void;
+  /** Get all role keys (built-in + custom). */
+  allRoleKeys: string[];
+  /** Get label for any role key. */
+  getRoleLabel: (key: string) => string;
 }
 
 const WorkspaceContext = createContext<WorkspaceContextValue | null>(null);
@@ -72,14 +98,86 @@ export function WorkspaceProvider({
     setOverrideRole(role);
   }, []);
 
+  // ─── Permission Matrix state ────────────────────────────────────────
+  const [permissionMatrix, setPermissionMatrixState] =
+    useState<PermissionMatrix>(() => ({ ...DEFAULT_PERMISSIONS }));
+
+  const setPermissionMatrix = useCallback((matrix: PermissionMatrix) => {
+    setPermissionMatrixState(matrix);
+  }, []);
+
+  const setRolePermissions = useCallback(
+    (roleKey: string, modules: MenuModule[]) => {
+      setPermissionMatrixState((prev) => ({ ...prev, [roleKey]: modules }));
+    },
+    [],
+  );
+
+  // ─── Custom Roles state ─────────────────────────────────────────────
+  const [customRoles, setCustomRoles] = useState<CustomRole[]>([]);
+
+  const addCustomRole = useCallback(
+    (role: Omit<CustomRole, "id">) => {
+      const id = `custom_${Date.now()}`;
+      const newRole: CustomRole = { ...role, id };
+      setCustomRoles((prev) => [...prev, newRole]);
+      setPermissionMatrixState((prev) => ({
+        ...prev,
+        [id]: role.permissions,
+      }));
+    },
+    [],
+  );
+
+  const updateCustomRole = useCallback(
+    (id: string, data: Partial<CustomRole>) => {
+      setCustomRoles((prev) =>
+        prev.map((r) => (r.id === id ? { ...r, ...data } : r)),
+      );
+      if (data.permissions) {
+        setPermissionMatrixState((prev) => ({
+          ...prev,
+          [id]: data.permissions!,
+        }));
+      }
+    },
+    [],
+  );
+
+  const deleteCustomRole = useCallback((id: string) => {
+    setCustomRoles((prev) => prev.filter((r) => r.id !== id));
+    setPermissionMatrixState((prev) => {
+      const next = { ...prev };
+      delete next[id];
+      return next;
+    });
+  }, []);
+
+  const allRoleKeys = useMemo(() => {
+    return [
+      ...USER_ROLES as readonly string[],
+      ...customRoles.map((r) => r.id),
+    ];
+  }, [customRoles]);
+
+  const getRoleLabel = useCallback(
+    (key: string): string => {
+      const builtIn = ROLE_LABELS[key as UserRole];
+      if (builtIn) return builtIn;
+      const custom = customRoles.find((r) => r.id === key);
+      return custom?.label ?? key;
+    },
+    [customRoles],
+  );
+
   const user = useMemo<WorkspaceUser>(() => {
     if (!overrideRole) return initialUser;
     return {
       ...initialUser,
       role: overrideRole,
-      roleLabel: roleLabel(overrideRole),
+      roleLabel: getRoleLabel(overrideRole),
     };
-  }, [initialUser, overrideRole]);
+  }, [initialUser, overrideRole, getRoleLabel]);
 
   const value = useMemo<WorkspaceContextValue>(() => {
     const activeBranch =
@@ -95,8 +193,22 @@ export function WorkspaceProvider({
       setActiveBranchId,
       dataSource,
       setUserRole,
+      permissionMatrix,
+      setPermissionMatrix,
+      setRolePermissions,
+      customRoles,
+      addCustomRole,
+      updateCustomRole,
+      deleteCustomRole,
+      allRoleKeys,
+      getRoleLabel,
     };
-  }, [activeBranchId, branches, dataSource, user, setUserRole]);
+  }, [
+    activeBranchId, branches, dataSource, user, setUserRole,
+    permissionMatrix, setPermissionMatrix, setRolePermissions,
+    customRoles, addCustomRole, updateCustomRole, deleteCustomRole,
+    allRoleKeys, getRoleLabel,
+  ]);
 
   return (
     <WorkspaceContext.Provider value={value}>
