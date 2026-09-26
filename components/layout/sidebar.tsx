@@ -163,6 +163,7 @@ export const navSections: NavSection[] = [
         label: "Preferensi Sistem",
         href: "/settings",
         icon: Settings,
+        exact: true,
       },
     ],
   },

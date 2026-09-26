@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 
 import { Header } from "@/components/layout/header";
 import { Sidebar } from "@/components/layout/sidebar";
+import { ClientProviders } from "@/components/providers/client-providers";
 import { WorkspaceProvider } from "@/components/providers/workspace-provider";
 import { getSessionContext } from "@/lib/auth/session";
 import { branches as demoBranches, currentUser } from "@/lib/mock-data";
@@ -27,14 +28,16 @@ export default async function DashboardLayout({
   const dataSource: DataSource = session ? "supabase" : "demo";
 
   return (
-    <WorkspaceProvider user={user} branches={branches} dataSource={dataSource}>
-      <div className="mx-auto flex min-h-screen w-full max-w-[1800px] gap-4 p-3 sm:p-4">
-        <Sidebar />
-        <div className="flex min-w-0 flex-1 flex-col gap-4">
-          <Header />
-          <main className="flex-1 pb-6">{children}</main>
+    <ClientProviders>
+      <WorkspaceProvider user={user} branches={branches} dataSource={dataSource}>
+        <div className="mx-auto flex min-h-screen w-full max-w-[1800px] gap-4 p-3 sm:p-4">
+          <Sidebar />
+          <div className="flex min-w-0 flex-1 flex-col gap-4">
+            <Header />
+            <main className="flex-1 pb-6">{children}</main>
+          </div>
         </div>
-      </div>
-    </WorkspaceProvider>
+      </WorkspaceProvider>
+    </ClientProviders>
   );
 }
