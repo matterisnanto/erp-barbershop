@@ -17,6 +17,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select } from "@/components/ui/select";
 import { useToast } from "@/components/ui/toaster";
+// Peak Hours Heatmap Matrix synced with main dashboard component
 import { PeakHoursMatrix } from "@/components/bi/peak-hours-matrix";
 import { cn, formatRupiah } from "@/lib/utils";
 import {
