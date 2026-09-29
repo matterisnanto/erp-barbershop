@@ -313,7 +313,7 @@ export function SidebarContent({ onNavigate }: SidebarContentProps) {
 /** Frosted-glass sidebar for desktop, rendered inside a drawer on mobile. */
 export function Sidebar() {
   return (
-    <aside className="glass-panel sticky top-3 hidden h-[calc(100vh-1.5rem)] w-72 shrink-0 overflow-hidden lg:block">
+    <aside className="glass-panel sticky top-3 hidden h-[calc(100dvh-1.5rem)] w-72 shrink-0 overflow-hidden lg:block">
       <SidebarContent />
     </aside>
   );

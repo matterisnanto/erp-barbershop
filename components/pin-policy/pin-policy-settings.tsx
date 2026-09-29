@@ -151,19 +151,19 @@ function PolicySettingsTab() {
               {isExpanded && (
                 <div className="border-t border-white/10 px-4 pb-4 pt-2">
                   <div className="grid gap-2">
-                    <div className="grid grid-cols-[1fr_160px_60px] gap-2 px-1 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+                    <div className="hidden sm:grid grid-cols-[1fr_160px_60px] gap-2 px-1 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
                       <span>Aksi</span><span>Min. Role Otorisasi</span><span className="text-center">Aktif</span></div>
                     {group.actions.map((action) => {
                       const entry = policy[action.id] ?? { enabled: false, minRole: "BRANCH_MANAGER" as PinRoleLevel };
                       return (
-                        <div key={action.id} className={cn("grid grid-cols-[1fr_160px_60px] items-center gap-2 rounded-xl border p-3 transition-colors",
+                        <div key={action.id} className={cn("rounded-xl border p-3 transition-colors sm:grid sm:grid-cols-[1fr_160px_60px] sm:items-center sm:gap-2",
                           entry.enabled ? "border-cyan-400/20 bg-cyan-400/5" : "border-white/10 bg-white/5 dark:bg-black/10")}>
                           <div className="min-w-0">
                             <p className="text-xs font-medium text-slate-800 dark:text-slate-200">{action.label}</p>
                             <p className="text-[10px] text-slate-500">{action.description}</p>
                           </div>
-                          <RoleSelect value={entry.minRole} onChange={(r) => setMinRole(action.id, r)} disabled={!entry.enabled} />
-                          <div className="flex justify-center"><Toggle checked={entry.enabled} onChange={(v) => toggleAction(action.id, v)} /></div>
+                          <div className="mt-2 flex items-center gap-3 sm:mt-0"><span className="text-[10px] text-slate-500 sm:hidden">Role:</span><RoleSelect value={entry.minRole} onChange={(r) => setMinRole(action.id, r)} disabled={!entry.enabled} /></div>
+                          <div className="mt-2 flex justify-start sm:mt-0 sm:justify-center"><Toggle checked={entry.enabled} onChange={(v) => toggleAction(action.id, v)} /></div>
                         </div>
                       );
                     })}

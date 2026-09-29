@@ -203,8 +203,39 @@ export function InventoryPageClient() {
               <Input placeholder="Cari nama, SKU, kategori..." value={search} onChange={(e) => setSearch(e.target.value)} className="pl-10" />
             </div>
           </CardHeader>
-          <CardContent>
-            <div className="overflow-x-auto">
+          <CardContent className="p-0 sm:p-6">
+            {/* Mobile: Stacked Cards */}
+            <div className="flex flex-col gap-2.5 p-3 sm:hidden">
+              {filteredItems.map((item) => {
+                const isLow = item.stock <= item.minStock;
+                return (
+                  <article key={item.id} className="space-y-2 rounded-2xl border border-white/15 bg-white/5 p-3 dark:border-white/10">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-semibold text-slate-900 dark:text-white">{item.name}</p>
+                        <p className="text-[11px] font-mono text-slate-500">{item.sku}</p>
+                      </div>
+                      <Badge variant={item.category === "RETAIL" ? "cyan" : "glass"} className="shrink-0 text-[10px]">{item.category}</Badge>
+                    </div>
+                    <div className="grid grid-cols-2 gap-x-3 gap-y-1 text-[11px]">
+                      <div className="flex justify-between"><span className="text-slate-500">Stok</span><span className={cn("font-bold tabular-nums", isLow ? "text-red-600 dark:text-red-400" : "text-emerald-600 dark:text-emerald-400")}>{item.stock} {item.unit}</span></div>
+                      <div className="flex justify-between"><span className="text-slate-500">Min Stok</span><span className="tabular-nums text-slate-500">{item.minStock}</span></div>
+                      <div className="flex justify-between"><span className="text-slate-500">Beli</span><span className="tabular-nums text-slate-700 dark:text-slate-300">{fmtRp(item.buyPrice)}</span></div>
+                      <div className="flex justify-between"><span className="text-slate-500">Jual</span><span className="tabular-nums text-slate-700 dark:text-slate-300">{fmtRp(item.price)}</span></div>
+                    </div>
+                    {(canEdit() || canDelete()) && (
+                      <div className="flex justify-end gap-1">
+                        {canEdit() && <Button variant="ghost" size="sm" onClick={() => openEdit(item)} className="h-7 px-2 text-[10px]"><Pencil className="h-3 w-3" /> Edit</Button>}
+                        {canDelete() && <Button variant="ghost" size="sm" onClick={() => openDelete(item)} className="h-7 px-2 text-[10px] text-red-500"><Trash2 className="h-3 w-3" /> Hapus</Button>}
+                      </div>
+                    )}
+                  </article>
+                );
+              })}
+              {filteredItems.length === 0 && <p className="py-6 text-center text-xs text-slate-500">Tidak ada barang ditemukan.</p>}
+            </div>
+            {/* Desktop: Data Table */}
+            <div className="hidden sm:block overflow-x-auto">
               <table className="w-full text-sm">
                 <thead><tr className="border-b border-white/10 text-left text-[11px] uppercase tracking-wide text-slate-500">
                   <th className="pb-2 pr-4">SKU</th><th className="pb-2 pr-4">Nama Produk</th><th className="pb-2 pr-4">Kategori</th>

@@ -69,20 +69,46 @@ export function PayrollPageClient() {
       <motion.div variants={up}>
         <Card className="glass-card">
           <CardContent className="p-0">
-            <div className="overflow-x-auto">
-              <table className="w-full text-xs sm:text-sm">
+            {/* Mobile: Stacked Cards */}
+            <div className="flex flex-col gap-2.5 p-3 sm:hidden">
+              {PAYROLL.map((r, i) => (
+                <article key={i} className="space-y-2 rounded-2xl border border-white/15 bg-white/5 p-3 dark:border-white/10">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-semibold text-slate-900 dark:text-white">{r.name}</p>
+                      <p className="text-[11px] text-slate-500">{r.role} · {r.branch}</p>
+                    </div>
+                    <Badge variant="glass" className="shrink-0 text-[10px]">{r.tier}</Badge>
+                  </div>
+                  <div className="grid grid-cols-2 gap-x-3 gap-y-1 text-[11px]">
+                    <div className="flex justify-between"><span className="text-slate-500">Gaji Pokok</span><span className="tabular-nums text-slate-700 dark:text-slate-300">{fmtRp(r.basePay)}</span></div>
+                    <div className="flex justify-between"><span className="text-slate-500">Komisi</span><span className="tabular-nums text-cyan-600 dark:text-cyan-400">{fmtRp(r.commission)}</span></div>
+                    <div className="flex justify-between"><span className="text-slate-500">Bonus</span><span className="tabular-nums text-amber-600 dark:text-amber-400">{fmtRp(r.bonus)}</span></div>
+                    <div className="flex justify-between"><span className="text-slate-500">Total</span><span className="tabular-nums font-bold text-emerald-600 dark:text-emerald-400">{fmtRp(r.total)}</span></div>
+                  </div>
+                  <div className="flex justify-end">
+                    <Button variant="ghost" size="sm" onClick={() => setSlipTarget(r)} className="h-7 px-2 text-[10px]">
+                      <Printer className="h-3 w-3 mr-1" /> Cetak Slip
+                    </Button>
+                  </div>
+                </article>
+              ))}
+            </div>
+            {/* Desktop: Data Table */}
+            <div className="hidden sm:block overflow-x-auto">
+              <table className="w-full text-sm">
                 <thead><tr className="border-b border-white/10 text-left text-[11px] uppercase tracking-wide text-slate-500 dark:text-slate-400">
-                  <th className="py-2 px-3">Karyawan</th><th className="py-2 px-3 hidden sm:table-cell">Cabang</th><th className="py-2 px-3 text-right">Gaji Pokok</th><th className="py-2 px-3 text-right">Komisi</th><th className="py-2 px-3 text-right">Bonus</th><th className="py-2 px-3 text-right">Total</th><th className="py-2 px-3 hidden md:table-cell">Tier</th><th className="py-2 px-3 text-right">Slip</th>
+                  <th className="py-2 px-3">Karyawan</th><th className="py-2 px-3 hidden md:table-cell">Cabang</th><th className="py-2 px-3 text-right">Gaji Pokok</th><th className="py-2 px-3 text-right">Komisi</th><th className="py-2 px-3 text-right">Bonus</th><th className="py-2 px-3 text-right">Total</th><th className="py-2 px-3 hidden lg:table-cell">Tier</th><th className="py-2 px-3 text-right">Slip</th>
                 </tr></thead>
                 <tbody>{PAYROLL.map((r, i) => (
                   <tr key={i} className={cn("border-b border-white/5 hover:bg-white/5 transition-colors", i % 2 === 0 && "bg-white/[0.02]")}>
-                    <td className="py-2 px-3"><p className="font-semibold text-slate-900 dark:text-white">{r.name}</p><p className="text-[11px] text-slate-500">{r.role} · {r.branch}</p></td>
-                    <td className="py-2 px-3 hidden sm:table-cell text-slate-600 dark:text-slate-400">{r.branch}</td>
+                    <td className="py-2 px-3"><p className="font-semibold text-slate-900 dark:text-white">{r.name}</p><p className="text-[11px] text-slate-500">{r.role}</p></td>
+                    <td className="py-2 px-3 hidden md:table-cell text-slate-600 dark:text-slate-400">{r.branch}</td>
                     <td className="py-2 px-3 text-right tabular-nums text-slate-700 dark:text-slate-300">{fmtRp(r.basePay)}</td>
                     <td className="py-2 px-3 text-right tabular-nums text-cyan-600 dark:text-cyan-400">{fmtRp(r.commission)}</td>
                     <td className="py-2 px-3 text-right tabular-nums text-amber-600 dark:text-amber-400">{fmtRp(r.bonus)}</td>
                     <td className="py-2 px-3 text-right font-bold tabular-nums text-emerald-600 dark:text-emerald-400">{fmtRp(r.total)}</td>
-                    <td className="py-2 px-3 hidden md:table-cell"><Badge variant="glass" className="text-[10px]">{r.tier}</Badge></td>
+                    <td className="py-2 px-3 hidden lg:table-cell"><Badge variant="glass" className="text-[10px]">{r.tier}</Badge></td>
                     <td className="py-2 px-3 text-right">
                       <Button variant="ghost" size="sm" onClick={() => setSlipTarget(r)} className="h-7 px-2 text-[10px]">
                         <Printer className="h-3 w-3 mr-1" /> Slip

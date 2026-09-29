@@ -65,14 +65,19 @@ export function ManualJournalForm({ open, onOpenChange, onSaved }: ManualJournal
           <div className="space-y-2"><Label>Keterangan Transaksi</Label><Textarea value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Deskripsi jurnal..." className="min-h-[64px]" /></div>
           <div className="space-y-2">
             <div className="flex items-center justify-between"><Label>Baris Jurnal</Label><Button type="button" variant="glass" size="sm" onClick={addLine}><Plus className="h-3 w-3" /> Tambah</Button></div>
-            <div className="rounded-xl border border-white/15 overflow-hidden">
-              <div className="grid grid-cols-[1fr_110px_110px_100px_32px] gap-2 bg-white/5 px-3 py-2 text-[10px] font-semibold uppercase text-slate-500"><span>Akun</span><span className="text-right">Debit</span><span className="text-right">Kredit</span><span>Ket.</span><span></span></div>
-              {lines.map((line) => (<div key={line.id} className="grid grid-cols-[1fr_110px_110px_100px_32px] gap-2 border-t border-white/10 px-3 py-1.5 items-center">
+            <div className="rounded-xl border border-white/15 overflow-x-auto">
+              {/* Desktop header */}
+              <div className="hidden sm:grid grid-cols-[1fr_110px_110px_100px_32px] gap-2 bg-white/5 px-3 py-2 text-[10px] font-semibold uppercase text-slate-500"><span>Akun</span><span className="text-right">Debit</span><span className="text-right">Kredit</span><span>Ket.</span><span></span></div>
+              {lines.map((line) => (<div key={line.id} className="border-t border-white/10 px-3 py-2 space-y-2 sm:grid sm:grid-cols-[1fr_110px_110px_100px_32px] sm:gap-2 sm:items-center sm:space-y-0">
                 <Select value={line.accountId} onChange={(e) => updateLine(line.id, "accountId", e.target.value)} className="text-[11px] h-8"><option value="">Pilih Akun...</option>{accounts.map((a) => (<option key={a.id} value={a.id}>{a.code} - {a.name}</option>))}</Select>
-                <Input type="number" min={0} value={line.debit || ""} onChange={(e) => updateLine(line.id, "debit", Number(e.target.value))} placeholder="0" className={cn("text-[11px] h-8 text-right", line.debit > 0 && "border-cyan-400/40")} />
-                <Input type="number" min={0} value={line.credit || ""} onChange={(e) => updateLine(line.id, "credit", Number(e.target.value))} placeholder="0" className={cn("text-[11px] h-8 text-right", line.credit > 0 && "border-amber-400/40")} />
-                <Input value={line.description} onChange={(e) => updateLine(line.id, "description", e.target.value)} placeholder="Opsional" className="text-[11px] h-8" />
-                <button type="button" onClick={() => removeLine(line.id)} className="grid h-7 w-7 place-items-center rounded-lg text-slate-400 hover:bg-red-500/15 hover:text-red-500"><Trash2 className="h-3.5 w-3.5" /></button>
+                <div className="grid grid-cols-2 gap-2 sm:contents">
+                  <Input type="number" min={0} value={line.debit || ""} onChange={(e) => updateLine(line.id, "debit", Number(e.target.value))} placeholder="Debit" className={cn("text-[11px] h-8 text-right", line.debit > 0 && "border-cyan-400/40")} />
+                  <Input type="number" min={0} value={line.credit || ""} onChange={(e) => updateLine(line.id, "credit", Number(e.target.value))} placeholder="Kredit" className={cn("text-[11px] h-8 text-right", line.credit > 0 && "border-amber-400/40")} />
+                </div>
+                <div className="grid grid-cols-[1fr_32px] gap-2 sm:contents">
+                  <Input value={line.description} onChange={(e) => updateLine(line.id, "description", e.target.value)} placeholder="Keterangan opsional" className="text-[11px] h-8" />
+                  <button type="button" onClick={() => removeLine(line.id)} className="grid h-8 w-8 place-items-center rounded-lg text-slate-400 hover:bg-red-500/15 hover:text-red-500 sm:h-7 sm:w-7"><Trash2 className="h-3.5 w-3.5" /></button>
+                </div>
               </div>))}
             </div>
             <div className="flex items-center justify-end gap-6 rounded-xl border border-white/15 bg-white/5 px-4 py-2">

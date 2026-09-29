@@ -173,8 +173,37 @@ export function EmployeesPageClient() {
               <Input placeholder="Cari nama, NIK, jabatan, HP..." value={search} onChange={(e) => setSearch(e.target.value)} className="pl-10" />
             </div>
           </CardHeader>
-          <CardContent>
-            <div className="overflow-x-auto">
+          <CardContent className="p-0 sm:p-6">
+            {/* Mobile: Stacked Cards */}
+            <div className="flex flex-col gap-2.5 p-3 sm:hidden">
+              {filtered.map((emp) => (
+                <article key={emp.id} className="space-y-2 rounded-2xl border border-white/15 bg-white/5 p-3 dark:border-white/10">
+                  <div className="flex items-center gap-3">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-cyan-500/15 text-[10px] font-bold text-cyan-600 dark:text-cyan-300">{emp.foto || emp.nama.slice(0,2).toUpperCase()}</div>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-semibold text-slate-900 dark:text-white">{emp.nama}</p>
+                      <p className="text-[11px] text-slate-500">{emp.nik} · {emp.jabatan}</p>
+                    </div>
+                    <Badge variant="glass" className={cn("shrink-0 text-[10px]", STATUS_COLORS[emp.status])}>{emp.status}</Badge>
+                  </div>
+                  <div className="grid grid-cols-2 gap-x-3 gap-y-1 text-[11px]">
+                    <div className="flex justify-between"><span className="text-slate-500">Cabang</span><span className="text-slate-700 dark:text-slate-300">{emp.cabang}</span></div>
+                    <div className="flex justify-between"><span className="text-slate-500">HP</span><span className="text-slate-700 dark:text-slate-300">{emp.hp}</span></div>
+                    <div className="flex justify-between"><span className="text-slate-500">Gaji</span><span className="tabular-nums text-slate-700 dark:text-slate-300">{fmtRp(emp.gaji)}</span></div>
+                    <div className="flex justify-between"><span className="text-slate-500">Komisi</span><span className="tabular-nums text-cyan-600 dark:text-cyan-400">{emp.komisi}%</span></div>
+                  </div>
+                  {(canEdit() || canDelete()) && (
+                    <div className="flex justify-end gap-1">
+                      {canEdit() && <Button variant="ghost" size="sm" onClick={() => openEdit(emp)} className="h-7 px-2 text-[10px]"><Pencil className="h-3 w-3" /> Edit</Button>}
+                      {canDelete() && <Button variant="ghost" size="sm" onClick={() => openDelete(emp)} className="h-7 px-2 text-[10px] text-red-500"><Trash2 className="h-3 w-3" /> Hapus</Button>}
+                    </div>
+                  )}
+                </article>
+              ))}
+              {filtered.length === 0 && <p className="py-6 text-center text-xs text-slate-500">Tidak ada karyawan ditemukan.</p>}
+            </div>
+            {/* Desktop: Data Table */}
+            <div className="hidden sm:block overflow-x-auto">
               <table className="w-full text-sm">
                 <thead><tr className="border-b border-white/10 text-left text-[11px] uppercase tracking-wide text-slate-500">
                   <th className="pb-2 pr-4">NIK</th><th className="pb-2 pr-4">Nama</th><th className="pb-2 pr-4">Cabang</th>

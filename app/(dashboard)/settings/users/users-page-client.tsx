@@ -165,7 +165,7 @@ export function UsersPageClient() {
       {/* Header */}
       <motion.div variants={up} className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">Pengguna & Role</h1>
+          <h1 className="text-base sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-white">Pengguna & Role</h1>
           <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400">Kelola akses pengguna dan hak akses modul ERP</p>
         </div>
       </motion.div>
@@ -208,7 +208,32 @@ export function UsersPageClient() {
                 </div>
                 <Button variant="primary" onClick={openAdd} className="shrink-0"><Plus className="h-4 w-4" /> Tambah</Button>
               </div>
-              <div className="overflow-x-auto">
+              {/* Mobile: Stacked Cards */}
+              <div className="flex flex-col gap-2.5 p-3 sm:hidden">
+                {filteredUsers.map((u) => (
+                  <article key={u.id} className="space-y-2 rounded-2xl border border-white/15 bg-white/5 p-3 dark:border-white/10">
+                    <div className="flex items-center gap-3">
+                      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-cyan-500 to-blue-600 text-[11px] font-bold text-white">{getInitials(u.name)}</span>
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-sm font-semibold text-slate-900 dark:text-white">{u.name}</p>
+                        <p className="text-[11px] text-slate-500">{u.phone}</p>
+                      </div>
+                      <Badge variant={u.status === "active" ? "success" : "warning"} className="shrink-0 text-[10px]">{u.status === "active" ? "Aktif" : "Nonaktif"}</Badge>
+                    </div>
+                    <div className="flex items-center justify-between gap-2">
+                      <Badge variant="glass" className={cn("text-[11px] font-medium", roleColor[u.role] ?? "")}>{getRoleLabel(u.role)}</Badge>
+                      <span className="text-[10px] text-slate-500">{branchName(u.branchId)}</span>
+                    </div>
+                    <div className="flex items-center justify-end gap-1">
+                      <Button variant="ghost" size="sm" onClick={() => openEdit(u)} className="h-7 px-2 text-[10px]"><Pencil className="h-3 w-3" /> Edit</Button>
+                      <Button variant="ghost" size="sm" onClick={() => setDelTarget(u)} className="h-7 px-2 text-[10px] text-red-500"><Trash2 className="h-3 w-3" /> Hapus</Button>
+                    </div>
+                  </article>
+                ))}
+                {filteredUsers.length === 0 && <p className="py-6 text-center text-xs text-slate-500">Tidak ada pengguna ditemukan.</p>}
+              </div>
+              {/* Desktop: Data Table */}
+              <div className="hidden sm:block overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead><tr className="border-b border-white/10 text-left text-[11px] font-semibold uppercase tracking-wider text-slate-500">
                     <th className="px-4 py-3">Pengguna</th><th className="px-4 py-3">Role</th>
