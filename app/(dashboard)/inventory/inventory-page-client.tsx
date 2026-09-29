@@ -4,7 +4,7 @@ import { useCallback, useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import {
   Boxes, AlertTriangle, Package, ShoppingCart, Plus, Pencil, Trash2,
-  Search, PackagePlus, Edit3, ClipboardList,
+  Search, PackagePlus, Edit3, ClipboardList, Tags,
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -16,6 +16,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogC
 import { useToast } from "@/components/ui/toaster";
 import { SupervisorPinModal } from "@/components/ui/supervisor-pin-modal";
 import { StockOpnameForm } from "@/components/inventory/stock-opname-form";
+import { CatalogManagement } from "@/components/inventory/catalog-management";
 import { cn } from "@/lib/utils";
 import { useWorkspace } from "@/components/providers/workspace-provider";
 import { hasActionPermission } from "@/lib/auth/rbac";
@@ -63,6 +64,7 @@ export function InventoryPageClient() {
   const [pinAction, setPinAction] = useState<"add" | "edit" | "delete">("add");
   const [pendingAction, setPendingAction] = useState<(() => void) | null>(null);
   const [stockOpnameOpen, setStockOpnameOpen] = useState(false);
+  const [activeTab, setActiveTab] = useState<"stock" | "catalog">("stock");
 
   const isSuperAdmin = user.role === "SUPER_ADMIN";
 
@@ -135,13 +137,36 @@ export function InventoryPageClient() {
 
   return (
     <motion.div variants={stagger} initial="hidden" animate="show" className="space-y-6">
+      {/* Page Header */}
       <motion.div variants={up} className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="space-y-1">
           <h1 className="flex items-center gap-2 text-xl font-bold tracking-tight text-slate-900 dark:text-white">
-            <Boxes className="h-5 w-5 text-cyan-500" /> Inventory / Stok Barang
+            <Boxes className="h-5 w-5 text-cyan-500" /> Inventory &amp; Katalog
           </h1>
-          <p className="text-sm text-slate-600 dark:text-slate-400">Inventaris real-time produk retail &amp; consumable per cabang.</p>
+          <p className="text-sm text-slate-600 dark:text-slate-400">Manajemen inventaris stok &amp; katalog produk/layanan POS.</p>
         </div>
+      </motion.div>
+
+      {/* Tab Bar */}
+      <motion.div variants={up} className="flex gap-2">
+        <button type="button" onClick={() => setActiveTab("stock")}
+          className={cn("rounded-xl px-4 py-2 text-sm font-medium transition-all border",
+            activeTab === "stock" ? "bg-cyan-400/10 border-cyan-400/40 text-cyan-700 dark:text-cyan-300" : "border-white/20 bg-white/5 text-slate-600 dark:text-slate-400")}>
+          <Package className="inline h-4 w-4 mr-1.5" /> Stok Barang
+        </button>
+        <button type="button" onClick={() => setActiveTab("catalog")}
+          className={cn("rounded-xl px-4 py-2 text-sm font-medium transition-all border",
+            activeTab === "catalog" ? "bg-cyan-400/10 border-cyan-400/40 text-cyan-700 dark:text-cyan-300" : "border-white/20 bg-white/5 text-slate-600 dark:text-slate-400")}>
+          <Tags className="inline h-4 w-4 mr-1.5" /> Katalog POS
+        </button>
+      </motion.div>
+
+      {/* ── Catalog Tab ── */}
+      {activeTab === "catalog" && <CatalogManagement />}
+
+      {/* ── Stock Tab ── */}
+      {activeTab === "stock" && (<>
+      <motion.div variants={up} className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         {canAdd() && (
           <div className="flex gap-2 shrink-0">
             <Button variant="glass" onClick={() => setStockOpnameOpen(true)}>
@@ -277,6 +302,7 @@ export function InventoryPageClient() {
         actionLabel={PIN_LABELS[pinAction]}
         onAuthorized={() => { pendingAction?.(); setPendingAction(null); }}
       />
+      </>)}
     </motion.div>
   );
 }
