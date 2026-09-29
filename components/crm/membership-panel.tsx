@@ -17,20 +17,21 @@ import type { MembershipSubscription, MembershipPackage } from "@/lib/crm/types"
 const fv: Variants = { hidden: { opacity: 0, y: 12 }, show: { opacity: 1, y: 0, transition: { duration: 0.35 } } };
 type Tab = "PACKAGES" | "SUBSCRIPTIONS";
 
-export function MembershipPanel() {
+export function MembershipPanel({ onOpenPurchase }: { onOpenPurchase?: () => void }) {
   const [tab, setTab] = useState<Tab>("PACKAGES");
   const [purchaseOpen, setPurchaseOpen] = useState(false);
+  const openPurchase = onOpenPurchase ?? (() => setPurchaseOpen(true));
   return (
     <motion.div variants={fv} initial="hidden" animate="show" className="space-y-2 sm:space-y-4">
-      <div className="flex items-center justify-between gap-2">
-        <div className="flex gap-2">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+        <div className="flex gap-2 overflow-x-auto">
           {[{ id: "PACKAGES" as Tab, label: "Paket Membership" }, { id: "SUBSCRIPTIONS" as Tab, label: "Langganan Aktif" }].map((t) => (
-            <button key={t.id} onClick={() => setTab(t.id)} className={cn("rounded-xl px-4 py-2 text-xs font-semibold transition-all", tab === t.id ? "bg-cyan-500/20 text-cyan-700 dark:text-cyan-300 border border-cyan-400/30" : "glass-button text-slate-700 dark:text-slate-300")}>
+            <button key={t.id} onClick={() => setTab(t.id)} className={cn("shrink-0 rounded-xl px-4 py-2 text-xs font-semibold transition-all", tab === t.id ? "bg-cyan-500/20 text-cyan-700 dark:text-cyan-300 border border-cyan-400/30" : "glass-button text-slate-700 dark:text-slate-300")}>
               {t.label}
             </button>
           ))}
         </div>
-        <Button variant="glass" size="sm" onClick={() => setPurchaseOpen(true)}><Plus className="h-3 w-3" /> Beli Membership</Button>
+        <Button variant="glass" size="sm" onClick={openPurchase} className="shrink-0"><Plus className="h-3 w-3" /> Beli Membership</Button>
       </div>
       {tab === "PACKAGES" && <PackagesView />}
       {tab === "SUBSCRIPTIONS" && <SubscriptionsView />}

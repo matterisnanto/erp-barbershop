@@ -75,12 +75,12 @@ export function PromoFormDialog({ open, onOpenChange, editPromo, onSaved }: Prom
 
   return (<>
     <Dialog open={open} onOpenChange={(o) => { if (!o) resetForm(); onOpenChange(o); }}>
-      <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
+      <DialogContent className="w-[92vw] max-w-lg rounded-2xl p-3.5 sm:p-6 max-h-[85dvh] overflow-y-auto">
         <DialogHeader><DialogTitle>{editPromo ? "Edit Promo" : "+ Tambah Promo Baru"}</DialogTitle></DialogHeader>
         <div className="space-y-4 py-2">
           <div className="space-y-2"><Label>Nama Promo *</Label><Input value={form.name} onChange={(e) => set("name", e.target.value)} placeholder="Senin Hemat" /></div>
           <div className="space-y-2"><Label>Deskripsi</Label><Textarea value={form.description} onChange={(e) => set("description", e.target.value)} placeholder="Diskon spesial..." className="min-h-[48px]" /></div>
-          <div className="grid grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div className="space-y-2"><Label>Diskon (%) *</Label><Input type="number" min={1} max={100} value={form.discountPercent} onChange={(e) => set("discountPercent", Number(e.target.value))} /></div>
             <div className="space-y-2"><Label>Jam Mulai *</Label><Input type="time" value={form.startTime} onChange={(e) => set("startTime", e.target.value)} /></div>
             <div className="space-y-2"><Label>Jam Selesai *</Label><Input type="time" value={form.endTime} onChange={(e) => set("endTime", e.target.value)} /></div>

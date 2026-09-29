@@ -55,17 +55,17 @@ export function CustomerFormDialog({ open, onOpenChange, editCustomer, onSaved }
   }, [form, isSuperAdmin, user.role, actionPermissionMatrix, actionLabel, toast, onOpenChange, onSaved]);
   return (<>
     <Dialog open={open} onOpenChange={(o) => { if (!o) resetForm(); onOpenChange(o); }}>
-      <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
+      <DialogContent className="w-[92vw] max-w-lg rounded-2xl p-3.5 sm:p-6 max-h-[85dvh] overflow-y-auto">
         <DialogHeader><DialogTitle>{editCustomer ? "Edit Data Pelanggan" : "+ Tambah Pelanggan Baru"}</DialogTitle></DialogHeader>
-        <div className="space-y-4 py-2">
+        <div className="space-y-3 py-2">
           <div className="space-y-2"><Label>Nama Lengkap *</Label><Input value={form.name} onChange={(e) => set("name", e.target.value)} placeholder="Andi Pratama" /></div>
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2"><Label>Telepon *</Label><Input value={form.phone} onChange={(e) => set("phone", e.target.value)} placeholder="0812-3456-7890" /></div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="space-y-2"><Label>Telepon / WhatsApp *</Label><Input value={form.phone} onChange={(e) => set("phone", e.target.value)} placeholder="0812-3456-7890" /></div>
             <div className="space-y-2"><Label>Email</Label><Input type="email" value={form.email} onChange={(e) => set("email", e.target.value)} placeholder="andi@email.com" /></div>
           </div>
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2"><Label>Gender</Label><Select value={form.gender} onChange={(e) => set("gender", e.target.value)}><option value="MALE">Laki-laki</option><option value="FEMALE">Perempuan</option><option value="OTHER">Lainnya</option></Select></div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="space-y-2"><Label>Tanggal Lahir</Label><Input type="date" value={form.dateOfBirth} onChange={(e) => set("dateOfBirth", e.target.value)} /></div>
+            <div className="space-y-2"><Label>Gender</Label><Select value={form.gender} onChange={(e) => set("gender", e.target.value)}><option value="MALE">Laki-laki</option><option value="FEMALE">Perempuan</option><option value="OTHER">Lainnya</option></Select></div>
           </div>
           <div className="space-y-2"><Label>Catatan</Label><Textarea value={form.notes} onChange={(e) => set("notes", e.target.value)} placeholder="Catatan tentang pelanggan..." className="min-h-[48px]" /></div>
         </div>

@@ -44,7 +44,7 @@ export function MembershipPurchaseDialog({ open, onOpenChange, onSaved }: Member
   }, [customerId, packageId, isSuperAdmin, user.role, actionPermissionMatrix, toast, onOpenChange, onSaved]);
   return (<>
     <Dialog open={open} onOpenChange={(o) => { if (!o) resetForm(); onOpenChange(o); }}>
-      <DialogContent className="max-w-md">
+      <DialogContent className="w-[92vw] max-w-md rounded-2xl p-3.5 sm:p-6 max-h-[85dvh] overflow-y-auto">
         <DialogHeader><DialogTitle>Pendaftaran / Pembelian Membership</DialogTitle></DialogHeader>
         <div className="space-y-4 py-2">
           <div className="space-y-2"><Label>Pelanggan *</Label>

@@ -20,6 +20,7 @@ export interface Customer {
   gender: Gender;
   dateOfBirth: string | null;
   tier: CustomerTier;
+  depositBalance: number;
   loyaltyPoints: number;
   totalVisits: number;
   totalSpent: number;
@@ -107,6 +108,17 @@ export interface HappyHourPromo {
   branchId: string | null;
   /** How many times this promo has been used. */
   usageCount: number;
+}
+
+// ── Point Redemption Catalog ───────────────────────────────────────────────
+
+export interface RedemptionCatalogItem {
+  id: string;
+  name: string;
+  description: string;
+  pointsCost: number;
+  icon: string;
+  isActive: boolean;
 }
 
 // ── POS Integration ────────────────────────────────────────────────────────

@@ -52,7 +52,7 @@ export function PromoPanel() {
   return (
     <motion.div variants={fv} initial="hidden" animate="show" className="space-y-2 sm:space-y-4">
       <Card className="glass-card">
-        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-4">
+        <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-4">
           <CardTitle className="flex items-center gap-2 text-base">
             <Timer className="h-4 w-4 text-amber-500" />
             Happy Hour Promo Engine
@@ -72,7 +72,7 @@ export function PromoPanel() {
       <PromoFormDialog open={formOpen} onOpenChange={setFormOpen} editPromo={editPromo} />
 
       <Dialog open={!!delTarget} onOpenChange={(o) => { if (!o) setDelTarget(null); }}>
-        <DialogContent className="sm:max-w-md">
+        <DialogContent className="w-[92vw] max-w-md rounded-2xl p-3.5 sm:p-6">
           <DialogHeader><DialogTitle className="text-red-600 dark:text-red-400">Hapus Promo?</DialogTitle></DialogHeader>
           <p className="text-sm text-slate-600 dark:text-slate-400">Yakin hapus promo <span className="font-semibold text-slate-900 dark:text-white">&ldquo;{delTarget?.name}&rdquo;</span>?</p>
           <DialogFooter>
