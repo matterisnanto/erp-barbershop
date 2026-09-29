@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { motion, type Variants } from "framer-motion";
 import {
-  BarChart3, CalendarDays, DollarSign, Download, FileSpreadsheet,
+  BarChart3, DollarSign, Download, FileSpreadsheet,
   Scissors, Sparkles, Store, TrendingUp,
   Award, Percent, PieChart as PieIcon, Star,
 } from "lucide-react";
@@ -17,9 +17,10 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select } from "@/components/ui/select";
 import { useToast } from "@/components/ui/toaster";
+import { PeakHoursMatrix } from "@/components/bi/peak-hours-matrix";
 import { cn, formatRupiah } from "@/lib/utils";
 import {
-  PEAK_HOURS, BARBER_LEADERS,
+  BARBER_LEADERS,
   DAILY_REVENUE, WEEKLY_REVENUE,
   BRANCH_LEADERBOARD_DETAILS,
   CATEGORY_CONTRIBUTION,
@@ -62,14 +63,6 @@ function CustomChartTooltip({ active, payload, label }: TTProps) {
       ))}
     </div>
   );
-}
-
-function heatColor(l: number): string {
-  if (l >= 90) return "bg-red-500/90 text-white";
-  if (l >= 75) return "bg-orange-500/80 text-white";
-  if (l >= 55) return "bg-amber-400/70 text-amber-950";
-  if (l >= 35) return "bg-emerald-400/60 text-emerald-950";
-  return "bg-white/20 text-slate-700 dark:text-slate-300";
 }
 
 export function ReportsPageClient() {
@@ -509,33 +502,10 @@ export function ReportsPageClient() {
         </Card>
       </motion.div>
 
-      {/* Additional BI Visualizations: Peak Hours & Barber Leaderboard */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
-        {/* Peak Hours Heatmap */}
-        <Card className="glass-card">
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm sm:text-base font-semibold flex items-center gap-2">
-              <CalendarDays className="h-4 w-4 text-orange-500" />
-              Peak Hours Heatmap (Jam Sibuk)
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="pt-2">
-            <div className="grid grid-cols-7 gap-1.5 sm:gap-2 text-center">
-              {PEAK_HOURS.map((ph) => (
-                <div
-                  key={ph.hour}
-                  className={cn(
-                    "rounded-lg p-2 transition-all shadow-sm",
-                    heatColor(ph.load)
-                  )}
-                >
-                  <div className="text-[10px] font-medium opacity-80">{ph.hour}:00</div>
-                  <div className="text-xs font-bold tabular-nums">{ph.load}%</div>
-                </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
+      {/* Peak Hours Square Matrix 2D & Barber Leaderboard */}
+      <div className="space-y-4">
+        {/* 2D Heatmap Matrix */}
+        <PeakHoursMatrix />
 
         {/* Barber Leaderboard */}
         <Card className="glass-card">
@@ -546,26 +516,28 @@ export function ReportsPageClient() {
             </CardTitle>
           </CardHeader>
           <CardContent className="pt-2 space-y-2">
-            {BARBER_LEADERS.slice(0, 4).map((b, idx) => (
-              <div key={b.name} className="flex items-center justify-between p-2 rounded-lg bg-white/5 border border-white/10 text-xs">
-                <div className="flex items-center gap-2 min-w-0">
-                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-cyan-500/20 text-[10px] font-bold text-cyan-600 dark:text-cyan-300">
-                    #{idx + 1}
-                  </span>
-                  <div className="min-w-0">
-                    <p className="font-semibold text-slate-900 dark:text-white truncate">{b.name}</p>
-                    <p className="text-[10px] text-slate-500">{b.branch}</p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              {BARBER_LEADERS.slice(0, 4).map((b, idx) => (
+                <div key={b.name} className="flex items-center justify-between p-2.5 rounded-xl bg-white/5 border border-white/10 text-xs">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-cyan-500/20 text-xs font-bold text-cyan-600 dark:text-cyan-300">
+                      #{idx + 1}
+                    </span>
+                    <div className="min-w-0">
+                      <p className="font-semibold text-slate-900 dark:text-white truncate">{b.name}</p>
+                      <p className="text-[10px] text-slate-500">{b.branch}</p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-3 shrink-0">
+                    <div className="text-right">
+                      <p className="font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">{formatRupiah(b.revenue)}</p>
+                      <p className="text-[10px] text-slate-500">{b.totalJobs} order</p>
+                    </div>
+                    <span className="font-bold text-amber-500 text-[11px]">★ {b.rating}</span>
                   </div>
                 </div>
-                <div className="flex items-center gap-3 shrink-0">
-                  <div className="text-right">
-                    <p className="font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">{formatRupiah(b.revenue)}</p>
-                    <p className="text-[10px] text-slate-500">{b.totalJobs} order</p>
-                  </div>
-                  <span className="font-bold text-amber-500 text-[11px]">★ {b.rating}</span>
-                </div>
-              </div>
-            ))}
+              ))}
+            </div>
           </CardContent>
         </Card>
       </div>
