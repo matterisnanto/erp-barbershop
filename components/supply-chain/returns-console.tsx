@@ -370,9 +370,76 @@ export function ReturnsConsole({
 
   const FlashIcon = flash?.tone === "ok" ? CheckCircle2 : AlertTriangle;
 
+  const STATUS_FILTER_TABS: {
+    label: string;
+    value: "ALL" | "DRAFT" | "PENDING_APPROVAL" | "APPROVED" | "COMPLETED" | "REJECTED";
+  }[] = [
+    { label: "Semua", value: "ALL" },
+    { label: "Draft", value: "DRAFT" },
+    { label: "Menunggu Approval", value: "PENDING_APPROVAL" },
+    { label: "Disetujui", value: "APPROVED" },
+    { label: "Selesai", value: "COMPLETED" },
+    { label: "Ditolak", value: "REJECTED" },
+  ];
+
+  const [filterStatus, setFilterStatus] = useState<(typeof STATUS_FILTER_TABS)[number]["value"]>("ALL");
+
+  const filteredReturns = useMemo(
+    () =>
+      filterStatus === "ALL"
+        ? returns
+        : returns.filter((entry) => entry.status === filterStatus),
+    [returns, filterStatus],
+  );
+
   return (
-    <div className="space-y-2 sm:space-y-4">
-      <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+    <div className="space-y-3 sm:space-y-5">
+      {/* ── Page Header ──────────────────────────────────────────────────────── */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+        <div className="space-y-1">
+          <h1 className="text-lg sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+            Retur Pembelian / RTV
+          </h1>
+          <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400">
+            Pengajuan barang cacat / salah kirim ke vendor.
+          </p>
+        </div>
+        <Button
+          type="button"
+          onClick={() => {
+            document.getElementById("rtv-form-section")?.scrollIntoView({ behavior: "smooth" });
+          }}
+          className="h-10 sm:h-11 w-full sm:w-auto"
+        >
+          <PackageMinus className="h-4 w-4" />
+          Pengajuan Retur Baru
+        </Button>
+      </div>
+
+      {/* ── Status Filter Tabs ───────────────────────────────────────────────── */}
+      <div className="flex overflow-x-auto no-scrollbar gap-1.5 pb-2">
+        {STATUS_FILTER_TABS.map((tab) => {
+          const isActive = filterStatus === tab.value;
+          return (
+            <button
+              key={tab.value}
+              type="button"
+              onClick={() => setFilterStatus(tab.value)}
+              className={cn(
+                "shrink-0 rounded-xl px-3 py-2 text-xs font-medium transition-all duration-200",
+                isActive
+                  ? "bg-cyan-500/20 text-cyan-700 border border-cyan-400/30 dark:bg-cyan-400/15 dark:text-cyan-300 dark:border-cyan-400/20"
+                  : "bg-white/5 text-slate-600 border border-white/15 hover:bg-white/10 dark:bg-black/20 dark:text-slate-400 dark:border-white/10 dark:hover:bg-white/5",
+              )}
+            >
+              {tab.label}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* ── KPI Grid ──────────────────────────────────────────────────────── */}
+      <section className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-4">
         {[
           {
             label: "Menunggu Persetujuan",
@@ -399,25 +466,26 @@ export function ReturnsConsole({
             Icon: CheckCircle2,
           },
         ].map((kpi) => (
-          <div key={kpi.label} className="glass-card space-y-2 p-4">
-            <span className="grid h-9 w-9 place-items-center rounded-xl border border-white/20 bg-white/10">
-              <kpi.Icon className="h-4 w-4 text-cyan-700 dark:text-cyan-300" />
+          <div key={kpi.label} className="glass-card space-y-1.5 sm:space-y-2 p-3 sm:p-4">
+            <span className="grid h-8 w-8 sm:h-9 sm:w-9 place-items-center rounded-xl border border-white/20 bg-white/10">
+              <kpi.Icon className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-cyan-700 dark:text-cyan-300" />
             </span>
-            <p className="text-[10px] uppercase tracking-wide text-slate-500 dark:text-slate-400">
+            <p className="text-[9px] sm:text-[10px] uppercase tracking-wide text-slate-500 dark:text-slate-400">
               {kpi.label}
             </p>
-            <p className="text-lg font-semibold tabular-nums text-slate-900 dark:text-white">
+            <p className="text-base sm:text-lg font-semibold tabular-nums text-slate-900 dark:text-white">
               {kpi.value}
             </p>
-            <p className="text-[11px] text-slate-500 dark:text-slate-500">
+            <p className="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-500">
               {kpi.hint}
             </p>
           </div>
         ))}
       </section>
 
+      {/* ── Badges & Refresh ─────────────────────────────────────────────────── */}
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
           <Badge variant={isDemo ? "warning" : "success"}>
             <Database className="h-3 w-3" />
             {isDemo ? "Mode demo" : "Supabase live"}
@@ -439,10 +507,11 @@ export function ReturnsConsole({
           ) : (
             <RefreshCw className="h-4 w-4" />
           )}
-          Muat Ulang
+          <span className="hidden sm:inline">Muat Ulang</span>
         </Button>
       </div>
 
+      {/* ── Flash Message ────────────────────────────────────────────────────── */}
       {flash ? (
         <div
           className={cn(
@@ -458,8 +527,9 @@ export function ReturnsConsole({
         </div>
       ) : null}
 
+      {/* ── Main Content Grid ─────────────────────────────────────────────────── */}
       <div className="grid gap-4 xl:grid-cols-[1fr_1.1fr]">
-        <section className="glass-card h-fit space-y-2 sm:space-y-4 p-5">
+        <section id="rtv-form-section" className="glass-card h-fit space-y-2 sm:space-y-4 p-3.5 sm:p-5">
           <div className="flex flex-wrap items-center gap-2">
             <Badge variant="cyan">
               <PackageMinus className="h-3 w-3" />
@@ -469,7 +539,7 @@ export function ReturnsConsole({
               {orders.length} PO siap diretur
             </Badge>
           </div>
-          <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+          <p className="text-[11px] sm:text-xs leading-relaxed text-slate-600 dark:text-slate-300">
             Barang cacat atau salah kirim dikembalikan ke vendor berdasarkan PO
             yang sudah diterima. Foto bukti wajib, dan jumlah retur dibatasi
             sisa barang yang belum pernah diretur.
@@ -486,7 +556,7 @@ export function ReturnsConsole({
         </section>
 
         <PurchaseReturnPanel
-          returns={returns}
+          returns={filteredReturns}
           isDemo={isDemo}
           busyId={busyId}
           postedJournals={postedJournals}

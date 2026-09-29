@@ -212,13 +212,14 @@ export function PurchaseReturnForm({
 
   return (
     <form onSubmit={handleSubmit} className="space-y-5">
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid gap-3 grid-cols-1 sm:grid-cols-2">
         <div className="space-y-2">
           <Label htmlFor="rtv-po">Purchase Order</Label>
           <Select
             id="rtv-po"
             value={poId}
             onChange={(event) => setPoId(event.target.value)}
+            className="h-10 sm:h-11"
           >
             <option value="">Pilih PO yang sudah diterima…</option>
             {receivedOrders.map((order) => (
@@ -239,6 +240,7 @@ export function PurchaseReturnForm({
             id="rtv-reason"
             value={reason}
             onChange={(event) => setReason(event.target.value as ReturnReason)}
+            className="h-10 sm:h-11"
           >
             {Object.entries(RETURN_REASON_META).map(([value, meta]) => (
               <option key={value} value={value}>
@@ -284,7 +286,7 @@ export function PurchaseReturnForm({
                 return (
                   <div
                     key={line.itemId}
-                    className="grid items-center gap-2 rounded-xl border border-white/15 bg-white/5 p-2.5 sm:grid-cols-[1.6fr_auto_auto]"
+                    className="grid items-center gap-2 rounded-xl border border-white/15 bg-white/5 p-2.5 grid-cols-[1fr_auto] sm:grid-cols-[1.6fr_auto_auto]"
                   >
                     <div className="min-w-0">
                       <p className="truncate text-xs font-semibold text-slate-900 dark:text-white">
@@ -314,7 +316,7 @@ export function PurchaseReturnForm({
                     </span>
 
                     {over ? (
-                      <p className="text-[10px] text-red-600 dark:text-red-300 sm:col-span-3">
+                      <p className="text-[10px] text-red-600 dark:text-red-300 col-span-2 sm:col-span-3">
                         Melebihi sisa yang dapat diretur ({line.returnableQty}).
                         Sistem akan menolak jumlah ini.
                       </p>
@@ -386,8 +388,8 @@ export function PurchaseReturnForm({
         </p>
       ) : null}
 
-      <div className="flex flex-wrap items-center gap-3">
-        <Button type="submit" disabled={isSubmitting}>
+      <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+        <Button type="submit" disabled={isSubmitting} className="h-10 sm:h-11 w-full sm:w-auto">
           {isSubmitting ? (
             <Loader2 className="h-4 w-4 animate-spin" />
           ) : (
