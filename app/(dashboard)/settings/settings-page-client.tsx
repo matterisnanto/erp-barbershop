@@ -56,16 +56,16 @@ export function SettingsPageClient() {
   ];
 
   return (
-    <motion.div variants={stagger} initial="hidden" animate="show" className="space-y-6">
+    <motion.div variants={stagger} initial="hidden" animate="show" className="space-y-3 sm:space-y-5">
       <motion.div variants={up} className="space-y-1">
-        <h1 className="flex items-center gap-2 text-xl font-bold tracking-tight text-slate-900 dark:text-white">
+        <h1 className="flex items-center gap-2 text-base sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
           <Settings className="h-5 w-5 text-cyan-500" /> Pengaturan Sistem
         </h1>
-        <p className="text-sm text-slate-600 dark:text-slate-400">Pengaturan umum BarberX ERP: konfigurasi global, keamanan, notifikasi, dan tampilan.</p>
+        <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400">Pengaturan umum BarberX ERP: konfigurasi global, keamanan, notifikasi, dan tampilan.</p>
       </motion.div>
 
       {/* Tab Bar */}
-      <motion.div variants={up} className="flex gap-1 rounded-xl border border-white/15 bg-white/5 p-1">
+      <motion.div variants={up} className="-mx-3 flex gap-1 overflow-x-auto rounded-xl border border-white/15 bg-white/5 p-1 px-3 sm:mx-0 sm:px-1">
         {tabs.map((tab) => {
           const Icon = tab.icon;
           return (

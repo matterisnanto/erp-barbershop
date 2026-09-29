@@ -39,51 +39,51 @@ export function PayrollPageClient() {
   const now = new Date();
   const periodLabel = `${now.toLocaleString("id-ID", { month: "long" })} ${now.getFullYear()}`;
   return (
-    <motion.div variants={stagger} initial="hidden" animate="show" className="space-y-6">
+    <motion.div variants={stagger} initial="hidden" animate="show" className="space-y-3 sm:space-y-5">
       <motion.div variants={up} className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="space-y-1">
-          <h1 className="flex items-center gap-2 text-xl font-bold tracking-tight text-slate-900 dark:text-white">
+          <h1 className="flex items-center gap-2 text-base sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
             <CalendarClock className="h-5 w-5 text-cyan-500" /> Payroll &amp; Komisi
           </h1>
-          <p className="text-sm text-slate-600 dark:text-slate-400">Perhitungan gaji, komisi progresif, dan bonus karyawan bulanan.</p>
+          <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400">Perhitungan gaji, komisi progresif, dan bonus karyawan bulanan.</p>
         </div>
         <Button variant="glass" size="sm" onClick={() => setConfigOpen(true)} className="shrink-0">
           <Settings className="h-3 w-3" /> Konfigurasi Periode
         </Button>
       </motion.div>
 
-      <motion.div variants={up} className="grid gap-3 sm:grid-cols-3">
-        <Card className="glass-card"><CardContent className="p-4 flex items-center gap-3">
+      <motion.div variants={up} className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4">
+        <Card className="glass-card"><CardContent className="p-3 sm:p-4 flex items-center gap-3">
           <div className="grid h-10 w-10 place-items-center rounded-xl bg-emerald-500/15"><DollarSign className="h-5 w-5 text-emerald-500" /></div>
-          <div><p className="text-xs text-slate-500 dark:text-slate-400">Total Payroll</p><p className="text-xl font-bold text-emerald-600 dark:text-emerald-400">{fmtRp(totalPayroll)}</p></div>
+          <div><p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">Total Payroll</p><p className="text-base sm:text-xl font-bold text-emerald-600 dark:text-emerald-400">{fmtRp(totalPayroll)}</p></div>
         </CardContent></Card>
-        <Card className="glass-card"><CardContent className="p-4 flex items-center gap-3">
+        <Card className="glass-card"><CardContent className="p-3 sm:p-4 flex items-center gap-3">
           <div className="grid h-10 w-10 place-items-center rounded-xl bg-cyan-500/15"><TrendingUp className="h-5 w-5 text-cyan-500" /></div>
-          <div><p className="text-xs text-slate-500 dark:text-slate-400">Total Komisi</p><p className="text-xl font-bold text-cyan-600 dark:text-cyan-400">{fmtRp(totalCommission)}</p></div>
+          <div><p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">Total Komisi</p><p className="text-base sm:text-xl font-bold text-cyan-600 dark:text-cyan-400">{fmtRp(totalCommission)}</p></div>
         </CardContent></Card>
-        <Card className="glass-card"><CardContent className="p-4 flex items-center gap-3">
+        <Card className="glass-card"><CardContent className="p-3 sm:p-4 flex items-center gap-3">
           <div className="grid h-10 w-10 place-items-center rounded-xl bg-violet-500/15"><Calculator className="h-5 w-5 text-violet-500" /></div>
-          <div><p className="text-xs text-slate-500 dark:text-slate-400">Rata-rata / Orang</p><p className="text-xl font-bold text-violet-600 dark:text-violet-400">{fmtRp(avgPay)}</p></div>
+          <div><p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">Rata-rata / Orang</p><p className="text-base sm:text-xl font-bold text-violet-600 dark:text-violet-400">{fmtRp(avgPay)}</p></div>
         </CardContent></Card>
       </motion.div>
       <motion.div variants={up}>
         <Card className="glass-card">
           <CardContent className="p-0">
             <div className="overflow-x-auto">
-              <table className="w-full text-sm">
+              <table className="w-full text-xs sm:text-sm">
                 <thead><tr className="border-b border-white/10 text-left text-[11px] uppercase tracking-wide text-slate-500 dark:text-slate-400">
-                  <th className="p-4">Karyawan</th><th className="p-4">Cabang</th><th className="p-4 text-right">Gaji Pokok</th><th className="p-4 text-right">Komisi</th><th className="p-4 text-right">Bonus</th><th className="p-4 text-right">Total</th><th className="p-4">Tier</th><th className="p-4 text-right">Slip</th>
+                  <th className="py-2 px-3">Karyawan</th><th className="py-2 px-3 hidden sm:table-cell">Cabang</th><th className="py-2 px-3 text-right">Gaji Pokok</th><th className="py-2 px-3 text-right">Komisi</th><th className="py-2 px-3 text-right">Bonus</th><th className="py-2 px-3 text-right">Total</th><th className="py-2 px-3 hidden md:table-cell">Tier</th><th className="py-2 px-3 text-right">Slip</th>
                 </tr></thead>
                 <tbody>{PAYROLL.map((r, i) => (
                   <tr key={i} className={cn("border-b border-white/5 hover:bg-white/5 transition-colors", i % 2 === 0 && "bg-white/[0.02]")}>
-                    <td className="p-4"><p className="font-semibold text-slate-900 dark:text-white">{r.name}</p><p className="text-[11px] text-slate-500">{r.role}</p></td>
-                    <td className="p-4 text-slate-600 dark:text-slate-400">{r.branch}</td>
-                    <td className="p-4 text-right tabular-nums text-slate-700 dark:text-slate-300">{fmtRp(r.basePay)}</td>
-                    <td className="p-4 text-right tabular-nums text-cyan-600 dark:text-cyan-400">{fmtRp(r.commission)}</td>
-                    <td className="p-4 text-right tabular-nums text-amber-600 dark:text-amber-400">{fmtRp(r.bonus)}</td>
-                    <td className="p-4 text-right font-bold tabular-nums text-emerald-600 dark:text-emerald-400">{fmtRp(r.total)}</td>
-                    <td className="p-4"><Badge variant="glass" className="text-[10px]">{r.tier}</Badge></td>
-                    <td className="p-4 text-right">
+                    <td className="py-2 px-3"><p className="font-semibold text-slate-900 dark:text-white">{r.name}</p><p className="text-[11px] text-slate-500">{r.role} · {r.branch}</p></td>
+                    <td className="py-2 px-3 hidden sm:table-cell text-slate-600 dark:text-slate-400">{r.branch}</td>
+                    <td className="py-2 px-3 text-right tabular-nums text-slate-700 dark:text-slate-300">{fmtRp(r.basePay)}</td>
+                    <td className="py-2 px-3 text-right tabular-nums text-cyan-600 dark:text-cyan-400">{fmtRp(r.commission)}</td>
+                    <td className="py-2 px-3 text-right tabular-nums text-amber-600 dark:text-amber-400">{fmtRp(r.bonus)}</td>
+                    <td className="py-2 px-3 text-right font-bold tabular-nums text-emerald-600 dark:text-emerald-400">{fmtRp(r.total)}</td>
+                    <td className="py-2 px-3 hidden md:table-cell"><Badge variant="glass" className="text-[10px]">{r.tier}</Badge></td>
+                    <td className="py-2 px-3 text-right">
                       <Button variant="ghost" size="sm" onClick={() => setSlipTarget(r)} className="h-7 px-2 text-[10px]">
                         <Printer className="h-3 w-3 mr-1" /> Slip
                       </Button>

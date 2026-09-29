@@ -465,7 +465,7 @@ export function PurchasingConsole({
     flash?.tone === "ok" ? CheckCircle2 : AlertTriangle;
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-2 sm:space-y-4">
       {/* ── KPI ──────────────────────────────────────────────────────────── */}
       <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {[
@@ -560,7 +560,7 @@ export function PurchasingConsole({
       ) : null}
 
       <div className="grid gap-4 xl:grid-cols-[1.25fr_1fr]">
-        <div className="space-y-4">
+        <div className="space-y-2 sm:space-y-4">
           <AutoReorderPanel
             candidates={candidates}
             inventory={inventory}
@@ -579,7 +579,7 @@ export function PurchasingConsole({
           />
         </div>
 
-        <section className="glass-card h-fit space-y-4 p-5">
+        <section className="glass-card h-fit space-y-2 sm:space-y-4 p-5">
           <div className="flex flex-wrap items-center gap-2">
             <Badge variant="cyan">
               <Sparkles className="h-3 w-3" />

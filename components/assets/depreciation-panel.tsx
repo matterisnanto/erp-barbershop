@@ -21,7 +21,7 @@ export function DepreciationPanel({ asset }: { asset?: Asset }) {
   const visibleLines = schedule.lines.slice(Math.max(0, currentMonthIdx - 1), currentMonthIdx + 11);
 
   return (
-    <motion.div variants={fv} initial="hidden" animate="show" className="space-y-4">
+    <motion.div variants={fv} initial="hidden" animate="show" className="space-y-2 sm:space-y-4">
       <Card className="glass-card">
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-4">
           <CardTitle className="flex items-center gap-2 text-base">
@@ -42,14 +42,14 @@ export function DepreciationPanel({ asset }: { asset?: Asset }) {
           </div>
 
           <div className="overflow-x-auto">
-            <table className="w-full text-[11px]">
+            <table className="w-full text-[10px] sm:text-[11px]">
               <thead>
                 <tr className="border-b border-white/10 text-slate-500">
-                  <th className="px-2 py-1.5 text-left font-medium">Bulan</th>
-                  <th className="px-2 py-1.5 text-right font-medium">Nilai Awal</th>
-                  <th className="px-2 py-1.5 text-right font-medium">Penyusutan</th>
-                  <th className="px-2 py-1.5 text-right font-medium">Nilai Akhir</th>
-                  <th className="px-2 py-1.5 text-right font-medium">Akumulasi</th>
+                  <th className="py-1.5 px-2 sm:px-3 text-left font-medium">Bulan</th>
+                  <th className="py-1.5 px-2 sm:px-3 text-right font-medium">Nilai Awal</th>
+                  <th className="py-1.5 px-2 sm:px-3 text-right font-medium">Penyusutan</th>
+                  <th className="py-1.5 px-2 sm:px-3 text-right font-medium">Nilai Akhir</th>
+                  <th className="py-1.5 px-2 sm:px-3 text-right font-medium">Akumulasi</th>
                 </tr>
               </thead>
               <tbody>
@@ -57,11 +57,11 @@ export function DepreciationPanel({ asset }: { asset?: Asset }) {
                   const isCurrent = i === Math.min(1, visibleLines.length - 1);
                   return (
                     <tr key={line.month} className={cn("border-b border-white/5", isCurrent && "bg-cyan-500/10")}>
-                      <td className="px-2 py-1.5 font-mono text-slate-700 dark:text-slate-300">{line.month}</td>
-                      <td className="px-2 py-1.5 text-right tabular-nums">{formatRupiah(line.openingValue)}</td>
-                      <td className="px-2 py-1.5 text-right tabular-nums text-red-500">-{formatRupiah(line.depreciation)}</td>
-                      <td className="px-2 py-1.5 text-right tabular-nums font-medium">{formatRupiah(line.closingValue)}</td>
-                      <td className="px-2 py-1.5 text-right tabular-nums text-slate-500">{formatRupiah(line.accumulated)}</td>
+                      <td className="py-1.5 px-2 sm:px-3 font-mono text-slate-700 dark:text-slate-300">{line.month}</td>
+                      <td className="py-1.5 px-2 sm:px-3 text-right tabular-nums">{formatRupiah(line.openingValue)}</td>
+                      <td className="py-1.5 px-2 sm:px-3 text-right tabular-nums text-red-500">-{formatRupiah(line.depreciation)}</td>
+                      <td className="py-1.5 px-2 sm:px-3 text-right tabular-nums font-medium">{formatRupiah(line.closingValue)}</td>
+                      <td className="py-1.5 px-2 sm:px-3 text-right tabular-nums text-slate-500">{formatRupiah(line.accumulated)}</td>
                     </tr>
                   );
                 })}

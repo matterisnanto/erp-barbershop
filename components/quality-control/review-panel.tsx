@@ -44,8 +44,8 @@ export function ReviewPanel() {
 
   return (
     <>
-    <motion.div variants={fv} initial="hidden" animate="show" className="space-y-4">
-      <div className="grid gap-3 sm:grid-cols-3">
+    <motion.div variants={fv} initial="hidden" animate="show" className="space-y-2 sm:space-y-4">
+      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4">
         <Card className="glass-card p-3">
           <span className="text-[11px] font-medium text-slate-500">Rating Rata-rata</span>
           <p className="mt-1 text-lg font-bold tabular-nums text-slate-900 dark:text-white">{avgRating} <span className="text-sm">/ 5</span></p>

@@ -371,7 +371,7 @@ export function ReturnsConsole({
   const FlashIcon = flash?.tone === "ok" ? CheckCircle2 : AlertTriangle;
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-2 sm:space-y-4">
       <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {[
           {
@@ -459,7 +459,7 @@ export function ReturnsConsole({
       ) : null}
 
       <div className="grid gap-4 xl:grid-cols-[1fr_1.1fr]">
-        <section className="glass-card h-fit space-y-4 p-5">
+        <section className="glass-card h-fit space-y-2 sm:space-y-4 p-5">
           <div className="flex flex-wrap items-center gap-2">
             <Badge variant="cyan">
               <PackageMinus className="h-3 w-3" />

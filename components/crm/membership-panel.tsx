@@ -21,7 +21,7 @@ export function MembershipPanel() {
   const [tab, setTab] = useState<Tab>("PACKAGES");
   const [purchaseOpen, setPurchaseOpen] = useState(false);
   return (
-    <motion.div variants={fv} initial="hidden" animate="show" className="space-y-4">
+    <motion.div variants={fv} initial="hidden" animate="show" className="space-y-2 sm:space-y-4">
       <div className="flex items-center justify-between gap-2">
         <div className="flex gap-2">
           {[{ id: "PACKAGES" as Tab, label: "Paket Membership" }, { id: "SUBSCRIPTIONS" as Tab, label: "Langganan Aktif" }].map((t) => (
@@ -49,7 +49,7 @@ function PackagesView() {
         </CardTitle>
       </CardHeader>
       <CardContent>
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-2 sm:gap-4">
           {DEMO_MEMBERSHIP_PACKAGES.map((pkg) => (
             <PackageCard key={pkg.id} pkg={pkg} />
           ))}

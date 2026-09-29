@@ -66,7 +66,7 @@ export default async function SupplyChainPage() {
     );
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3 sm:space-y-5">
       <section className="glass-card relative overflow-hidden p-6">
         <div className="relative z-10 space-y-3">
           <div className="flex flex-wrap items-center gap-2">
@@ -86,7 +86,7 @@ export default async function SupplyChainPage() {
             </Badge>
           </div>
 
-          <h2 className="text-xl font-semibold tracking-tight text-slate-900 dark:text-white sm:text-2xl">
+          <h2 className="text-base sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
             Purchasing &amp; Purchase Order Otomatis
           </h2>
           <p className="max-w-3xl text-sm leading-relaxed text-slate-700 dark:text-slate-300">

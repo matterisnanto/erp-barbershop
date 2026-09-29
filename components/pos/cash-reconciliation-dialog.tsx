@@ -134,7 +134,7 @@ export function CashReconciliationDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-2 sm:gap-4">
           <div className="space-y-2">
             <Label htmlFor="opening-amount" className="flex items-center gap-1.5">
               <Wallet className="h-3 w-3" />

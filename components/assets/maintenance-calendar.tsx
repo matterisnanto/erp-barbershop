@@ -21,7 +21,7 @@ export function MaintenanceCalendar() {
   const overdue = sorted.filter((m) => m.status === "OVERDUE");
 
   return (
-    <motion.div variants={fv} initial="hidden" animate="show" className="space-y-4">
+    <motion.div variants={fv} initial="hidden" animate="show" className="space-y-2 sm:space-y-4">
       {overdue.length > 0 && <div className="rounded-xl border border-red-400/30 bg-red-500/10 p-3">
         <div className="flex items-center gap-2 text-sm font-semibold text-red-600 dark:text-red-400">
           <AlertTriangle className="h-4 w-4" />

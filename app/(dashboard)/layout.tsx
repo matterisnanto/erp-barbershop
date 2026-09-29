@@ -32,7 +32,7 @@ export default async function DashboardLayout({
     <ClientProviders>
       <PinPolicyProvider>
         <WorkspaceProvider user={user} branches={branches} dataSource={dataSource}>
-          <div className="mx-auto flex min-h-screen w-full max-w-[1800px] gap-4 p-3 sm:p-4">
+          <div className="mx-auto flex min-h-screen w-full max-w-[1800px] gap-3 sm:gap-4 p-3 sm:p-4 overflow-x-hidden">
             <Sidebar />
             <div className="flex min-w-0 flex-1 flex-col gap-4">
               <Header />

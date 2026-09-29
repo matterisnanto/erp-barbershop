@@ -45,18 +45,18 @@ export default function BiPageClient() {
   const [tm, setTm] = useState<"daily" | "weekly">("daily");
   const done = 14;
   return (
-    <motion.div variants={stagger} initial="hidden" animate="show" className="space-y-6">
+    <motion.div variants={stagger} initial="hidden" animate="show" className="space-y-3 sm:space-y-5">
       <motion.div variants={itemUp} className="flex flex-wrap items-end justify-between gap-3">
         <div className="space-y-1">
-          <h1 className="flex items-center gap-2 text-xl font-bold tracking-tight text-slate-900 dark:text-white">
+          <h1 className="flex items-center gap-2 text-base sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
             <Sparkles className="h-5 w-5 text-cyan-500" />
             Executive BI Analytics
           </h1>
-          <p className="text-sm text-slate-600 dark:text-slate-400">Dashboard analitik konsolidasi seluruh cabang BarberX</p>
+          <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400">Dashboard analitik konsolidasi seluruh cabang BarberX</p>
         </div>
         <Badge variant="cyan"><Store className="h-3 w-3" /> 4 Cabang Aktif</Badge>
       </motion.div>
-      <motion.div variants={itemUp} className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <motion.div variants={itemUp} className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-4">
         {BI_KPIS.map((kpi) => {
           const Icon = kpiIcons[kpi.id] ?? TrendingUp;
           return (
@@ -434,7 +434,7 @@ export default function BiPageClient() {
         </div>
       </motion.section>
       <motion.section variants={itemUp} className="space-y-3">
-        <h2 className="flex items-center gap-2 text-lg font-semibold tracking-tight text-slate-900 dark:text-white">
+        <h2 className="flex items-center gap-2 text-sm sm:text-lg font-semibold tracking-tight text-slate-900 dark:text-white">
           <Sparkles className="h-[18px] w-[18px] text-cyan-600 dark:text-cyan-300" />
           Quick Access
         </h2>

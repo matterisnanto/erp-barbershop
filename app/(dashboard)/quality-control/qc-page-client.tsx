@@ -20,16 +20,16 @@ export function QCPageClient() {
   const [tab, setTab] = useState<Tab>("REVIEWS");
 
   return (
-    <motion.div variants={fv} initial="hidden" animate="show" className="space-y-6">
+    <motion.div variants={fv} initial="hidden" animate="show" className="space-y-3 sm:space-y-5">
       <div className="space-y-1">
-        <h1 className="flex items-center gap-2 text-lg font-semibold tracking-tight text-slate-900 dark:text-white">
+        <h1 className="flex items-center gap-2 text-base sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
           <ClipboardCheck className="h-5 w-5 text-cyan-600 dark:text-cyan-300" />
           Quality Control & SOP
         </h1>
-        <p className="text-sm text-slate-600 dark:text-slate-400">Ulasan & rating bintang pelanggan, escalation alert otomatis, dan checklist audit SOP kebersihan harian.</p>
+        <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400">Ulasan & rating bintang pelanggan, escalation alert otomatis, dan checklist audit SOP kebersihan harian.</p>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-4">
         {DEMO_QC_KPIS.map((kpi, i) => {
           const icons = [Star, Star, AlertTriangle, Shield];
           const Icon = icons[i] ?? Star;
@@ -49,7 +49,7 @@ export function QCPageClient() {
         })}
       </div>
 
-      <div className="flex gap-2">
+      <div className="-mx-3 flex gap-2 overflow-x-auto px-3 sm:mx-0 sm:px-0">
         {[
           { id: "REVIEWS" as Tab, label: "Ulasan & Rating", icon: Star },
           { id: "ESCALATIONS" as Tab, label: "Escalation Alerts", icon: AlertTriangle },

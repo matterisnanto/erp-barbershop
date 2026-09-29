@@ -161,12 +161,12 @@ export function UsersPageClient() {
   const totalRoles = allRoleKeys.length;
 
   return (
-    <motion.div variants={stagger} initial="hidden" animate="show" className="space-y-6">
+    <motion.div variants={stagger} initial="hidden" animate="show" className="space-y-3 sm:space-y-5">
       {/* Header */}
       <motion.div variants={up} className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">Pengguna & Role</h1>
-          <p className="text-sm text-slate-600 dark:text-slate-400">Kelola akses pengguna dan hak akses modul ERP</p>
+          <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400">Kelola akses pengguna dan hak akses modul ERP</p>
         </div>
       </motion.div>
 
@@ -269,7 +269,7 @@ export function UsersPageClient() {
           <Dialog open={!!delTarget} onOpenChange={(o) => { if (!o) setDelTarget(null); }}>
             <DialogContent className="sm:max-w-md">
               <DialogHeader><DialogTitle className="flex items-center gap-2 text-red-600 dark:text-red-400"><AlertTriangle className="h-5 w-5" /> Nonaktifkan Pengguna?</DialogTitle></DialogHeader>
-              <p className="text-sm text-slate-600 dark:text-slate-400">Anda yakin ingin menghapus pengguna <span className="font-semibold text-slate-900 dark:text-white">&ldquo;{delTarget?.name}&rdquo;</span>?</p>
+              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400">Anda yakin ingin menghapus pengguna <span className="font-semibold text-slate-900 dark:text-white">&ldquo;{delTarget?.name}&rdquo;</span>?</p>
               <DialogFooter><DialogClose asChild><Button variant="ghost">Batal</Button></DialogClose><DialogClose asChild><Button variant="destructive" onClick={handleDelete}>Hapus</Button></DialogClose></DialogFooter>
             </DialogContent>
           </Dialog>
@@ -280,7 +280,7 @@ export function UsersPageClient() {
       {activeTab === "roles" && (
         <motion.div variants={up} className="space-y-4">
           <div className="flex items-center justify-between">
-            <p className="text-sm text-slate-600 dark:text-slate-400">Atur modul yang dapat diakses oleh setiap peran. Perubahan berlaku instan di Sidebar.</p>
+            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400">Atur modul yang dapat diakses oleh setiap peran. Perubahan berlaku instan di Sidebar.</p>
             <Button variant="primary" onClick={openRoleAdd} className="shrink-0"><Plus className="h-4 w-4" /> Tambah Peran Baru</Button>
           </div>
 
@@ -386,7 +386,7 @@ export function UsersPageClient() {
           <Dialog open={!!roleDelTarget} onOpenChange={(o) => { if (!o) setRoleDelTarget(null); }}>
             <DialogContent className="sm:max-w-md">
               <DialogHeader><DialogTitle className="flex items-center gap-2 text-red-600 dark:text-red-400"><AlertTriangle className="h-5 w-5" /> Hapus Peran?</DialogTitle></DialogHeader>
-              <p className="text-sm text-slate-600 dark:text-slate-400">Anda yakin ingin menghapus peran <span className="font-semibold text-slate-900 dark:text-white">&ldquo;{roleDelTarget?.label}&rdquo;</span>? Pengguna dengan peran ini akan kehilangan akses menu.</p>
+              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400">Anda yakin ingin menghapus peran <span className="font-semibold text-slate-900 dark:text-white">&ldquo;{roleDelTarget?.label}&rdquo;</span>? Pengguna dengan peran ini akan kehilangan akses menu.</p>
               <DialogFooter><DialogClose asChild><Button variant="ghost">Batal</Button></DialogClose>
                 <DialogClose asChild><Button variant="destructive" onClick={handleRoleDelete}>Hapus Peran</Button></DialogClose></DialogFooter>
             </DialogContent>

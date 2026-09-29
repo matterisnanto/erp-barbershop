@@ -134,13 +134,13 @@ export function EmployeesPageClient() {
   };
 
   return (
-    <motion.div variants={stagger} initial="hidden" animate="show" className="space-y-6">
+    <motion.div variants={stagger} initial="hidden" animate="show" className="space-y-3 sm:space-y-5">
       <motion.div variants={up} className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="space-y-1">
-          <h1 className="flex items-center gap-2 text-xl font-bold tracking-tight text-slate-900 dark:text-white">
+          <h1 className="flex items-center gap-2 text-base sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
             <Users className="h-5 w-5 text-cyan-500" /> Manajemen Karyawan
           </h1>
-          <p className="text-sm text-slate-600 dark:text-slate-400">Database karyawan, penugasan cabang, komisi, dan status keaktifan.</p>
+          <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400">Database karyawan, penugasan cabang, komisi, dan status keaktifan.</p>
         </div>
         {canAdd() && (
           <Button variant="primary" onClick={openAdd} className="shrink-0">
@@ -149,16 +149,16 @@ export function EmployeesPageClient() {
         )}
       </motion.div>
 
-      <motion.div variants={up} className="grid gap-3 sm:grid-cols-3">
-        <Card className="glass-card"><CardContent className="p-4 flex items-center gap-3">
+      <motion.div variants={up} className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4">
+        <Card className="glass-card"><CardContent className="p-3 sm:p-4 flex items-center gap-3">
           <div className="grid h-10 w-10 place-items-center rounded-xl bg-white/10 dark:bg-white/5"><Users className="h-5 w-5 text-slate-400" /></div>
           <div><p className="text-xs text-slate-500">Total Karyawan</p><p className="text-2xl font-bold text-slate-900 dark:text-white">{employees.length}</p></div>
         </CardContent></Card>
-        <Card className="glass-card"><CardContent className="p-4 flex items-center gap-3">
+        <Card className="glass-card"><CardContent className="p-3 sm:p-4 flex items-center gap-3">
           <div className="grid h-10 w-10 place-items-center rounded-xl bg-emerald-500/15"><ShieldCheck className="h-5 w-5 text-emerald-500" /></div>
           <div><p className="text-xs text-slate-500">Karyawan Aktif</p><p className="text-2xl font-bold text-emerald-600 dark:text-emerald-400">{totalActive}</p></div>
         </CardContent></Card>
-        <Card className="glass-card"><CardContent className="p-4 flex items-center gap-3">
+        <Card className="glass-card"><CardContent className="p-3 sm:p-4 flex items-center gap-3">
           <div className="grid h-10 w-10 place-items-center rounded-xl bg-cyan-500/15"><Users className="h-5 w-5 text-cyan-500" /></div>
           <div><p className="text-xs text-slate-500">Rata-rata Gaji</p><p className="text-2xl font-bold text-cyan-600 dark:text-cyan-400">{fmtRp(avgGaji)}</p></div>
         </CardContent></Card>
@@ -224,20 +224,20 @@ export function EmployeesPageClient() {
             </DialogTitle>
           </DialogHeader>
           <div className="space-y-4 py-2">
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-2 gap-2 sm:gap-4">
               <div className="space-y-2"><Label>NIK</Label><Input value={form.nik} onChange={(e) => set("nik", e.target.value)} placeholder="BRB-007" /></div>
               <div className="space-y-2"><Label>Foto (Inisial)</Label><Input value={form.foto} onChange={(e) => set("foto", e.target.value)} placeholder="AS" maxLength={2} /></div>
             </div>
             <div className="space-y-2"><Label>Nama Lengkap</Label><Input value={form.nama} onChange={(e) => set("nama", e.target.value)} placeholder="Andi Saputra" /></div>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-2 gap-2 sm:gap-4">
               <div className="space-y-2"><Label>Cabang</Label><Select value={form.cabang} onChange={(e) => set("cabang", e.target.value)}><option value="Sudirman">Sudirman</option><option value="Kemang">Kemang</option><option value="Dago">Dago</option><option value="Seminyak">Seminyak</option></Select></div>
               <div className="space-y-2"><Label>Jabatan</Label><Select value={form.jabatan} onChange={(e) => set("jabatan", e.target.value)}><option value="Manager">Manager</option><option value="Senior Barber">Senior Barber</option><option value="Barber">Barber</option><option value="Junior Barber">Junior Barber</option><option value="Cashier">Cashier</option><option value="Receptionist">Receptionist</option></Select></div>
             </div>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-2 gap-2 sm:gap-4">
               <div className="space-y-2"><Label>No. HP</Label><Input value={form.hp} onChange={(e) => set("hp", e.target.value)} placeholder="081234567890" /></div>
               <div className="space-y-2"><Label>Status</Label><Select value={form.status} onChange={(e) => set("status", e.target.value)}><option value="AKTIF">Aktif</option><option value="NONAKTIF">Nonaktif</option><option value="CUTI">Cuti</option></Select></div>
             </div>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-2 gap-2 sm:gap-4">
               <div className="space-y-2"><Label>Gaji Pokok (Rp)</Label><Input type="number" value={form.gaji} onChange={(e) => set("gaji", Number(e.target.value))} /></div>
               <div className="space-y-2"><Label>Komisi (%)</Label><Input type="number" value={form.komisi} onChange={(e) => set("komisi", Number(e.target.value))} /></div>
             </div>

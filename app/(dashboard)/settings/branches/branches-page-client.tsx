@@ -79,7 +79,7 @@ export function BranchesPageClient() {
   const set = (key: string, val: string | number | boolean) => setForm(f => ({ ...f, [key]: val }));
 
   return (
-    <motion.div variants={stagger} initial="hidden" animate="show" className="space-y-6">
+    <motion.div variants={stagger} initial="hidden" animate="show" className="space-y-3 sm:space-y-5">
       {/* Toast */}
       {toast && (
         <div className={cn("fixed bottom-6 right-6 z-[9999] rounded-xl border px-4 py-3 text-sm font-medium shadow-2xl backdrop-blur-xl",
@@ -91,10 +91,10 @@ export function BranchesPageClient() {
       {/* Header */}
       <motion.div variants={up} className="flex flex-wrap items-center justify-between gap-3">
         <div className="space-y-1">
-          <h1 className="flex items-center gap-2 text-xl font-bold tracking-tight text-slate-900 dark:text-white">
+          <h1 className="flex items-center gap-2 text-base sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
             <Store className="h-5 w-5 text-cyan-500" /> Cabang &amp; Outlet
           </h1>
-          <p className="text-sm text-slate-600 dark:text-slate-400">Kelola data cabang, GPS geofencing, dan status aktif.</p>
+          <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400">Kelola data cabang, GPS geofencing, dan status aktif.</p>
         </div>
         <Button variant="primary" onClick={openAdd}><Plus className="h-4 w-4" /> Tambah Cabang</Button>
       </motion.div>
@@ -211,7 +211,7 @@ export function BranchesPageClient() {
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 text-red-600 dark:text-red-400"><AlertTriangle className="h-5 w-5" /> Hapus Cabang?</DialogTitle>
           </DialogHeader>
-          <p className="text-sm text-slate-600 dark:text-slate-400">
+          <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400">
             Anda yakin ingin menghapus cabang <span className="font-semibold text-slate-900 dark:text-white">&ldquo;{delTarget?.name}&rdquo;</span>?
             Tindakan ini tidak dapat dibatalkan.
           </p>

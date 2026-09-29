@@ -113,7 +113,7 @@ function OpExView() {
 
 export function ReportsPanel() {
   const [tab, setTab] = useState<RT>("PL");
-  return <motion.div variants={fv} initial="hidden" animate="show" className="space-y-4">
+  return <motion.div variants={fv} initial="hidden" animate="show" className="space-y-2 sm:space-y-4">
     <Card className="glass-card">
       <CardHeader className="pb-4">
         <div className="flex flex-wrap items-center gap-2">

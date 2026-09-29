@@ -136,14 +136,14 @@ export function InventoryPageClient() {
   };
 
   return (
-    <motion.div variants={stagger} initial="hidden" animate="show" className="space-y-6">
+    <motion.div variants={stagger} initial="hidden" animate="show" className="space-y-3 sm:space-y-5">
       {/* Page Header */}
       <motion.div variants={up} className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="space-y-1">
-          <h1 className="flex items-center gap-2 text-xl font-bold tracking-tight text-slate-900 dark:text-white">
+          <h1 className="flex items-center gap-2 text-base sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
             <Boxes className="h-5 w-5 text-cyan-500" /> Inventory &amp; Katalog
           </h1>
-          <p className="text-sm text-slate-600 dark:text-slate-400">Manajemen inventaris stok &amp; katalog produk/layanan POS.</p>
+          <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400">Manajemen inventaris stok &amp; katalog produk/layanan POS.</p>
         </div>
       </motion.div>
 
@@ -254,16 +254,16 @@ export function InventoryPageClient() {
             </DialogTitle>
           </DialogHeader>
           <div className="space-y-4 py-2">
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-2 gap-2 sm:gap-4">
               <div className="space-y-2"><Label>SKU / Barcode</Label><Input value={form.sku} onChange={(e) => set("sku", e.target.value)} placeholder="PMD-003" /></div>
               <div className="space-y-2"><Label>Kategori</Label><Select value={form.category} onChange={(e) => set("category", e.target.value)}><option value="RETAIL">Retail</option><option value="CONSUMABLE">Consumable</option></Select></div>
             </div>
             <div className="space-y-2"><Label>Nama Produk</Label><Input value={form.name} onChange={(e) => set("name", e.target.value)} placeholder="Pomade Premium 150gr" /></div>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-2 gap-2 sm:gap-4">
               <div className="space-y-2"><Label>Cabang</Label><Select value={form.branch} onChange={(e) => set("branch", e.target.value)}><option value="Sudirman">Sudirman</option><option value="Kemang">Kemang</option><option value="Dago">Dago</option><option value="Seminyak">Seminyak</option></Select></div>
               <div className="space-y-2"><Label>Satuan</Label><Select value={form.unit} onChange={(e) => set("unit", e.target.value)}><option value="pcs">Pcs</option><option value="botol">Botol</option><option value="box">Box</option><option value="lusin">Lusin</option></Select></div>
             </div>
-            <div className="grid grid-cols-3 gap-4">
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-4">
               <div className="space-y-2"><Label>Stok</Label><Input type="number" value={form.stock} onChange={(e) => set("stock", Number(e.target.value))} /></div>
               <div className="space-y-2"><Label>Min Stok</Label><Input type="number" value={form.minStock} onChange={(e) => set("minStock", Number(e.target.value))} /></div>
               <div className="space-y-2"><Label>Harga Beli (Rp)</Label><Input type="number" value={form.buyPrice} onChange={(e) => set("buyPrice", Number(e.target.value))} /></div>
@@ -284,7 +284,7 @@ export function InventoryPageClient() {
               <AlertTriangle className="h-5 w-5" /> Hapus / Nonaktifkan Barang?
             </DialogTitle>
           </DialogHeader>
-          <p className="text-sm text-slate-600 dark:text-slate-400">
+          <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400">
             Anda yakin ingin menghapus barang <span className="font-semibold text-slate-900 dark:text-white">&ldquo;{delTarget?.name}&rdquo;</span> (SKU: {delTarget?.sku})?
           </p>
           <DialogFooter>

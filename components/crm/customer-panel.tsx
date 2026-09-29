@@ -62,7 +62,7 @@ export function CustomerPanel() {
 
   return (
     <>
-    <motion.div variants={fv} initial="hidden" animate="show" className="space-y-4">
+    <motion.div variants={fv} initial="hidden" animate="show" className="space-y-2 sm:space-y-4">
       <Card className="glass-card">
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-4">
           <CardTitle className="flex items-center gap-2 text-base">

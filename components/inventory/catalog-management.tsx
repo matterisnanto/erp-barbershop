@@ -112,7 +112,7 @@ export function CatalogManagement() {
   });
 
   return (
-    <motion.div variants={up} initial="hidden" animate="show" className="space-y-6">
+    <motion.div variants={up} initial="hidden" animate="show" className="space-y-3 sm:space-y-5">
       {/* Tabs */}
       <div className="flex gap-2">
         <button type="button" onClick={() => setTab("items")}

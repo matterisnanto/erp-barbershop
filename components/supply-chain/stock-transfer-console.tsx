@@ -389,7 +389,7 @@ export function StockTransferConsole({
   );
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-2 sm:space-y-4">
       <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {[
           {
@@ -478,7 +478,7 @@ export function StockTransferConsole({
 
       <div className="grid gap-4 xl:grid-cols-[1fr_1.15fr]">
         {/* ── Request form ─────────────────────────────────────────────── */}
-        <section className="glass-card h-fit space-y-4 p-5">
+        <section className="glass-card h-fit space-y-2 sm:space-y-4 p-5">
           <div className="flex flex-wrap items-center gap-2">
             <Badge variant="cyan">
               <ArrowRightLeft className="h-3 w-3" />
@@ -492,8 +492,8 @@ export function StockTransferConsole({
             di perjalanan barang tidak dihitung milik siapa pun.
           </p>
 
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="grid gap-3 sm:grid-cols-2">
+          <form onSubmit={handleSubmit} className="space-y-2 sm:space-y-4">
+            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-2 sm:gap-4">
               <div className="space-y-2">
                 <Label htmlFor="trf-target">Cabang Tujuan</Label>
                 <Select
@@ -634,7 +634,7 @@ export function StockTransferConsole({
         </section>
 
         {/* ── Pipeline ─────────────────────────────────────────────────── */}
-        <section className="glass-card space-y-4 p-5">
+        <section className="glass-card space-y-2 sm:space-y-4 p-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-white">
               <ArrowRightLeft className="h-4 w-4 text-cyan-600 dark:text-cyan-300" />

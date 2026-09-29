@@ -22,16 +22,16 @@ export function FinancePageClient() {
   const [tab, setTab] = useState<Tab>("REPORTS");
 
   return (
-    <motion.div variants={fv} initial="hidden" animate="show" className="space-y-6">
+    <motion.div variants={fv} initial="hidden" animate="show" className="space-y-3 sm:space-y-5">
       <div className="space-y-1">
-        <h1 className="flex items-center gap-2 text-lg font-semibold tracking-tight text-slate-900 dark:text-white">
+        <h1 className="flex items-center gap-2 text-base sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
           <Wallet className="h-5 w-5 text-cyan-600 dark:text-cyan-300" />
           Finance & Akuntansi
         </h1>
-        <p className="text-sm text-slate-600 dark:text-slate-400">Chart of Accounts, Jurnal Double-Entry, dan Laporan Keuangan Odoo-style.</p>
+        <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400">Chart of Accounts, Jurnal Double-Entry, dan Laporan Keuangan Odoo-style.</p>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-4">
         {DEMO_FINANCE_KPIS.map((kpi, i) => {
           const Icon = kpiIcons[i] ?? TrendingUp;
           return <Card key={kpi.label} className="glass-card p-3">
@@ -48,7 +48,7 @@ export function FinancePageClient() {
         })}
       </div>
 
-      <div className="flex gap-2">
+      <div className="-mx-3 flex gap-2 overflow-x-auto px-3 sm:mx-0 sm:px-0">
         {[{ id: "REPORTS" as Tab, label: "Laporan Keuangan" }, { id: "COA" as Tab, label: "Chart of Accounts" }, { id: "JOURNAL" as Tab, label: "Jurnal Umum" }].map((t) => (
           <button key={t.id} onClick={() => setTab(t.id)} className={cn("rounded-xl px-4 py-2 text-xs font-semibold transition-all", tab === t.id ? "bg-cyan-500/20 text-cyan-700 dark:text-cyan-300 border border-cyan-400/30" : "glass-button text-slate-700 dark:text-slate-300")}>
             {t.label}

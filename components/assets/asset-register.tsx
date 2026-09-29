@@ -59,7 +59,7 @@ export function AssetRegister({ onSelectAsset }: { onSelectAsset?: (asset: Asset
 
   return (
     <>
-    <motion.div variants={fv} initial="hidden" animate="show" className="space-y-4">
+    <motion.div variants={fv} initial="hidden" animate="show" className="space-y-2 sm:space-y-4">
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {DEMO_CATEGORY_SUMMARIES.map((cs) => {
           const meta = ASSET_CATEGORY_META[cs.category];

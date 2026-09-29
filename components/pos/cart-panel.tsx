@@ -73,7 +73,7 @@ export function CartPanel({
   const needsAuthorization = manualDiscountPercent > 10;
 
   return (
-    <aside className="glass-panel flex max-h-[calc(100vh-2rem)] flex-col gap-4 p-4 xl:sticky xl:top-4">
+    <aside className="glass-panel flex max-h-[calc(100dvh-6rem)] sm:max-h-[calc(100vh-2rem)] flex-col gap-3 sm:gap-4 p-3 sm:p-4 xl:sticky xl:top-4">
       <div className="flex items-center justify-between gap-2">
         <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-white">
           <ShoppingCart className="h-4 w-4 text-cyan-600 dark:text-cyan-300" />

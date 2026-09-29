@@ -33,8 +33,8 @@ export default async function AttendancesPage() {
   const mode: DataSource = session ? "supabase" : "demo";
 
   return (
-    <div className="space-y-4">
-      <section className="glass-card relative overflow-hidden p-6">
+    <div className="space-y-3 sm:space-y-5">
+      <section className="glass-card relative overflow-hidden p-3 sm:p-6">
         <div className="relative z-10 space-y-3">
           <div className="flex flex-wrap items-center gap-2">
             <Badge variant="cyan">
@@ -53,10 +53,10 @@ export default async function AttendancesPage() {
             </Badge>
           </div>
 
-          <h2 className="text-xl font-semibold tracking-tight text-slate-900 dark:text-white sm:text-2xl">
+          <h2 className="text-base sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
             Absensi Kehadiran Barista &amp; Barber
           </h2>
-          <p className="max-w-3xl text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+          <p className="max-w-3xl text-xs sm:text-sm leading-relaxed text-slate-700 dark:text-slate-300">
             Staf melakukan clock-in hanya bila posisi perangkat berada di dalam
             radius {activeBranch.radiusMeters} m dari {activeBranch.name}.
             Verifikasi awal memakai HTML5 Geolocation API, lalu{" "}

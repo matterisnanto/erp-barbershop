@@ -79,7 +79,7 @@ export function ProductGrid({
   }
 
   return (
-    <section className="glass-card space-y-4 p-4">
+    <section className="glass-card space-y-3 sm:space-y-4 p-3 sm:p-4">
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div className="relative w-full lg:max-w-sm">
           <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500 dark:text-slate-400" />
@@ -137,7 +137,7 @@ export function ProductGrid({
           </p>
         </div>
       ) : (
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 sm:gap-3">
           {filtered.map((product) => {
             const isLowStock =
               product.stockQty !== null && product.stockQty <= lowStockThreshold;

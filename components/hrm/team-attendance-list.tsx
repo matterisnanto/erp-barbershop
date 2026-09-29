@@ -55,7 +55,7 @@ export function TeamAttendanceList({
   const onShift = rows.filter((row) => !row.clockOut).length;
 
   return (
-    <section className="w-full rounded-2xl border bg-card p-4 shadow-sm space-y-3">
+    <section className="w-full rounded-2xl border bg-card p-3 sm:p-4 shadow-sm space-y-2 sm:space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
         <div className="flex flex-wrap items-center gap-2">
           <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-white">
