@@ -54,87 +54,12 @@ export const BI_KPIS: BiKpi[] = [
   },
 ];
 
-/* ─── Peak Hours Heatmap (2D Matrix & 1D Legacy) ───────────────────── */
+/* ─── Peak Hours Heatmap ────────────────────────────────────────────── */
 
 export interface PeakHour {
   hour: string;
   load: number;
 }
-
-export interface MatrixCellData {
-  day: string;
-  dayShort: string;
-  hour: string;
-  hourEnd: string;
-  load: number;
-  customers: number;
-  transactions: number;
-}
-
-export const DAYS_OF_WEEK = [
-  { full: "Senin", short: "Sen" },
-  { full: "Selasa", short: "Sel" },
-  { full: "Rabu", short: "Rab" },
-  { full: "Kamis", short: "Kam" },
-  { full: "Jumat", short: "Jum" },
-  { full: "Sabtu", short: "Sab" },
-  { full: "Minggu", short: "Min" },
-];
-
-export const OPERATING_HOURS = [
-  "08:00", "09:00", "10:00", "11:00", "12:00", "13:00",
-  "14:00", "15:00", "16:00", "17:00", "18:00", "19:00",
-  "20:00", "21:00",
-];
-
-// Helper to generate end hour string (e.g. "08:00" -> "09:00")
-const getNextHourStr = (hStr: string) => {
-  const h = parseInt(hStr.split(":")[0], 10);
-  const nextH = (h + 1).toString().padStart(2, "0");
-  return `${nextH}:00`;
-};
-
-// Generate realistic load pattern per day and hour
-export const HEATMAP_2D_MATRIX: MatrixCellData[] = DAYS_OF_WEEK.flatMap((dayObj, dayIdx) => {
-  const isWeekend = dayObj.full === "Sabtu" || dayObj.full === "Minggu";
-  const isFriday = dayObj.full === "Jumat";
-
-  return OPERATING_HOURS.map((hour) => {
-    const hNum = parseInt(hour.split(":")[0], 10);
-    let baseLoad = 10;
-
-    if (isWeekend) {
-      if (hNum >= 11 && hNum <= 19) baseLoad = 75 + Math.floor(Math.sin(hNum) * 20);
-      else if (hNum >= 9 && hNum <= 20) baseLoad = 50 + Math.floor(Math.sin(hNum) * 15);
-      else baseLoad = 25;
-    } else if (isFriday) {
-      if (hNum >= 16 && hNum <= 20) baseLoad = 85 + Math.floor(Math.sin(hNum) * 10);
-      else if (hNum >= 12 && hNum <= 14) baseLoad = 60;
-      else if (hNum >= 10 && hNum <= 15) baseLoad = 40;
-      else baseLoad = 15;
-    } else {
-      // Mon-Thu
-      if (hNum >= 17 && hNum <= 19) baseLoad = 80 + (dayIdx % 3) * 5;
-      else if (hNum >= 12 && hNum <= 13) baseLoad = 55;
-      else if (hNum >= 10 && hNum <= 16) baseLoad = 35;
-      else baseLoad = 12;
-    }
-
-    const load = Math.min(100, Math.max(0, baseLoad));
-    const customers = Math.round((load / 100) * 18);
-    const transactions = Math.max(0, Math.round(customers * 0.85));
-
-    return {
-      day: dayObj.full,
-      dayShort: dayObj.short,
-      hour,
-      hourEnd: getNextHourStr(hour),
-      load,
-      customers,
-      transactions,
-    };
-  });
-});
 
 export const PEAK_HOURS: PeakHour[] = [
   { hour: "08", load: 12 },

@@ -17,8 +17,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select } from "@/components/ui/select";
 import { useToast } from "@/components/ui/toaster";
-// Peak Hours Heatmap Matrix synced with main dashboard component
-import { PeakHoursMatrix } from "@/components/bi/peak-hours-matrix";
+import { PeakHoursHeatmap } from "@/components/bi/peak-hours-heatmap";
 import { cn, formatRupiah } from "@/lib/utils";
 import {
   BARBER_LEADERS,
@@ -503,10 +502,10 @@ export function ReportsPageClient() {
         </Card>
       </motion.div>
 
-      {/* Peak Hours Square Matrix 2D & Barber Leaderboard */}
-      <div className="space-y-4">
-        {/* 2D Heatmap Matrix */}
-        <PeakHoursMatrix />
+      {/* Additional BI Visualizations: Peak Hours & Barber Leaderboard */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
+        {/* Peak Hours Heatmap */}
+        <PeakHoursHeatmap />
 
         {/* Barber Leaderboard */}
         <Card className="glass-card">
@@ -517,28 +516,26 @@ export function ReportsPageClient() {
             </CardTitle>
           </CardHeader>
           <CardContent className="pt-2 space-y-2">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              {BARBER_LEADERS.slice(0, 4).map((b, idx) => (
-                <div key={b.name} className="flex items-center justify-between p-2.5 rounded-xl bg-white/5 border border-white/10 text-xs">
-                  <div className="flex items-center gap-2 min-w-0">
-                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-cyan-500/20 text-xs font-bold text-cyan-600 dark:text-cyan-300">
-                      #{idx + 1}
-                    </span>
-                    <div className="min-w-0">
-                      <p className="font-semibold text-slate-900 dark:text-white truncate">{b.name}</p>
-                      <p className="text-[10px] text-slate-500">{b.branch}</p>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-3 shrink-0">
-                    <div className="text-right">
-                      <p className="font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">{formatRupiah(b.revenue)}</p>
-                      <p className="text-[10px] text-slate-500">{b.totalJobs} order</p>
-                    </div>
-                    <span className="font-bold text-amber-500 text-[11px]">★ {b.rating}</span>
+            {BARBER_LEADERS.slice(0, 4).map((b, idx) => (
+              <div key={b.name} className="flex items-center justify-between p-2 rounded-lg bg-white/5 border border-white/10 text-xs">
+                <div className="flex items-center gap-2 min-w-0">
+                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-cyan-500/20 text-[10px] font-bold text-cyan-600 dark:text-cyan-300">
+                    #{idx + 1}
+                  </span>
+                  <div className="min-w-0">
+                    <p className="font-semibold text-slate-900 dark:text-white truncate">{b.name}</p>
+                    <p className="text-[10px] text-slate-500">{b.branch}</p>
                   </div>
                 </div>
-              ))}
-            </div>
+                <div className="flex items-center gap-3 shrink-0">
+                  <div className="text-right">
+                    <p className="font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">{formatRupiah(b.revenue)}</p>
+                    <p className="text-[10px] text-slate-500">{b.totalJobs} order</p>
+                  </div>
+                  <span className="font-bold text-amber-500 text-[11px]">★ {b.rating}</span>
+                </div>
+              </div>
+            ))}
           </CardContent>
         </Card>
       </div>

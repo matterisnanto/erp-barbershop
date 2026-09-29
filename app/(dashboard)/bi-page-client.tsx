@@ -9,7 +9,7 @@ import { BarChart, Bar, AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, R
 
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { PeakHoursMatrix } from "@/components/bi/peak-hours-matrix";
+import { PeakHoursHeatmap } from "@/components/bi/peak-hours-heatmap";
 import { cn, formatRupiah } from "@/lib/utils";
 import { BI_KPIS, BARBER_LEADERS, DAILY_REVENUE, WEEKLY_REVENUE, BRANCH_REVENUES } from "@/lib/bi-demo-data";
 
@@ -126,7 +126,7 @@ export default function BiPageClient() {
           </Card>
         </motion.div>
         <motion.div variants={itemUp}>
-          <PeakHoursMatrix />
+          <PeakHoursHeatmap />
         </motion.div>
       </div>
       <div className="grid gap-4 lg:grid-cols-3">
