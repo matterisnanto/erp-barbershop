@@ -67,9 +67,9 @@ export default async function SupplyChainPage() {
 
   return (
     <div className="space-y-3 sm:space-y-5">
-      <section className="glass-card relative overflow-hidden p-6">
+      <section className="glass-card relative overflow-hidden p-4 sm:p-6">
         <div className="relative z-10 space-y-3">
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
             <Badge variant="cyan">
               <ShoppingCart className="h-3 w-3" />
               Purchasing
@@ -89,14 +89,14 @@ export default async function SupplyChainPage() {
           <h2 className="text-base sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
             Purchasing &amp; Purchase Order Otomatis
           </h2>
-          <p className="max-w-3xl text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+          <p className="max-w-3xl text-xs sm:text-sm leading-relaxed text-slate-700 dark:text-slate-300">
             Begitu stok cabang menyentuh{" "}
-            <code className="rounded bg-white/10 px-1 py-0.5 text-[11px]">
+            <code className="rounded bg-white/10 px-1 py-0.5 text-[10px] sm:text-[11px]">
               min_stock_alert
             </code>
             , sistem mengelompokkan barang per vendor dan menyiapkan Draft PO
             sampai kembali mendekati{" "}
-            <code className="rounded bg-white/10 px-1 py-0.5 text-[11px]">
+            <code className="rounded bg-white/10 px-1 py-0.5 text-[10px] sm:text-[11px]">
               max_stock_target
             </code>
             . Titik pesan ulang dipicu dari dua arah: penjualan di kasir (yang
@@ -108,23 +108,22 @@ export default async function SupplyChainPage() {
         <span className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-cyan-400/20 blur-3xl" />
       </section>
 
-      <section className="glass-card flex items-start gap-3 p-4">
-        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-amber-400/30 bg-amber-400/15">
-          <FileWarning className="h-5 w-5 text-amber-700 dark:text-amber-200" />
+      <section className="glass-card flex items-start gap-3 p-3 sm:p-4">
+        <span className="grid h-9 w-9 sm:h-10 sm:w-10 shrink-0 place-items-center rounded-xl border border-amber-400/30 bg-amber-400/15">
+          <FileWarning className="h-4 w-4 sm:h-5 sm:w-5 text-amber-700 dark:text-amber-200" />
         </span>
         <div className="space-y-1">
-          <p className="text-sm font-semibold text-slate-900 dark:text-white">
+          <p className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-white">
             Draft PO belum menambah stok
           </p>
-          <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+          <p className="text-[11px] sm:text-xs leading-relaxed text-slate-600 dark:text-slate-300">
             Memesan barang tidak sama dengan menerimanya. Stok cabang baru
             bertambah saat penerimaan dicatat lewat{" "}
-            <code className="rounded bg-white/10 px-1 py-0.5 text-[11px]">
+            <code className="rounded bg-white/10 px-1 py-0.5 text-[10px] sm:text-[11px]">
               receive_purchase_order()
             </code>
             , sehingga pesanan yang masih di jalan tidak pernah membuat angka
-            persediaan terlihat lebih baik dari kenyataan. Penerimaan sebagian
-            juga didukung: sisa pesanan tetap terbuka.
+            persediaan terlihat lebih baik dari kenyataan.
           </p>
         </div>
       </section>

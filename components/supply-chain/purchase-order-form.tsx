@@ -159,11 +159,12 @@ export function PurchaseOrderForm({
           Baris Pesanan
         </p>
 
-        <div className="grid gap-2 sm:grid-cols-[1.6fr_repeat(2,minmax(0,1fr))_auto]">
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-[1.6fr_repeat(2,minmax(0,1fr))_auto]">
           <Select
             value={productId}
             onChange={(event) => setProductId(event.target.value)}
             aria-label="Produk"
+            className="min-h-[40px] sm:min-h-[44px]"
           >
             <option value="">Pilih produk…</option>
             {orderable.map((line) => (
@@ -179,9 +180,10 @@ export function PurchaseOrderForm({
             inputMode="numeric"
             aria-label="Jumlah"
             placeholder="Jumlah"
+            className="h-10 sm:h-11"
           />
 
-          <div className="flex h-11 items-center rounded-xl border border-white/20 bg-white/5 px-3 text-xs tabular-nums text-slate-700 dark:text-slate-200">
+          <div className="flex h-10 sm:h-11 items-center rounded-xl border border-white/20 bg-white/5 px-3 text-xs tabular-nums text-slate-700 dark:text-slate-200">
             {(() => {
               const selected = orderable.find((line) => line.productId === productId);
 
@@ -189,7 +191,7 @@ export function PurchaseOrderForm({
             })()}
           </div>
 
-          <Button type="button" variant="glass" size="md" onClick={addLine}>
+          <Button type="button" variant="glass" size="md" onClick={addLine} className="h-10 sm:h-11">
             <Plus className="h-4 w-4" />
             Tambah
           </Button>
@@ -204,7 +206,7 @@ export function PurchaseOrderForm({
             {lines.map((line) => (
               <div
                 key={line.productId}
-                className="flex flex-wrap items-center gap-3 rounded-xl border border-white/15 bg-white/5 p-2.5"
+                className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 rounded-xl border border-white/15 bg-white/5 p-2.5"
               >
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-xs font-semibold text-slate-900 dark:text-white">
@@ -252,8 +254,8 @@ export function PurchaseOrderForm({
         </p>
       ) : null}
 
-      <div className="flex flex-wrap items-center gap-3">
-        <Button type="submit" disabled={isSubmitting}>
+      <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+        <Button type="submit" disabled={isSubmitting} className="h-10 sm:h-11 w-full sm:w-auto">
           {isSubmitting ? (
             <Loader2 className="h-4 w-4 animate-spin" />
           ) : (
