@@ -72,7 +72,7 @@ export function CommissionTracker({
         initial={{ opacity: 0, y: 14 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4, ease: "easeOut" }}
-        className="relative overflow-hidden rounded-2xl border border-white/15 bg-gradient-to-br from-cyan-500/20 via-blue-600/10 to-violet-500/20 p-5 shadow-xl backdrop-blur-xl"
+        className="relative overflow-hidden rounded-2xl border border-white/15 bg-gradient-to-br from-cyan-500/20 via-blue-600/10 to-violet-500/20 p-4 sm:p-6 shadow-xl backdrop-blur-xl"
       >
         <div className="relative z-10 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -217,7 +217,7 @@ export function CommissionTracker({
       </section>
 
       {/* ── Daily chart ──────────────────────────────────────────────────── */}
-      <section className="rounded-2xl border border-white/15 bg-white/5 p-5 backdrop-blur-md">
+      <section className="rounded-2xl border border-white/15 bg-white/5 p-4 sm:p-6 backdrop-blur-md">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="flex items-center gap-2 text-sm font-semibold text-white">
             <TrendingUp className="h-4 w-4 text-cyan-300" />

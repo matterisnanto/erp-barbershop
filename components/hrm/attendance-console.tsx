@@ -310,7 +310,7 @@ export function AttendanceConsole({
   const canSubmit = Boolean(reading && check && selfie) && !isSubmitting;
 
   return (
-    <div className="space-y-4">
+    <div className="w-full overflow-x-hidden space-y-4">
       {hideSyncBar ? null : (
         <HrmSyncBar
           isOnline={isOnline}
@@ -356,7 +356,7 @@ export function AttendanceConsole({
             onRefresh={() => void locate()}
           />
 
-          <div className="glass-card p-5">
+          <div className="glass-card p-4 sm:p-6">
             <PhotoCapture
               capture={selfie}
               onCapture={setSelfie}
@@ -369,7 +369,7 @@ export function AttendanceConsole({
         <div className="space-y-4">
           <ShiftSummary shift={shift} events={events} />
 
-          <section className="glass-card space-y-4 p-5">
+          <section className="glass-card space-y-4 p-4 sm:p-6">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-white">
                 <Fingerprint className="h-4 w-4 text-cyan-600 dark:text-cyan-300" />

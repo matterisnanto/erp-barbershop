@@ -145,7 +145,7 @@ export function HaircutNotesPanel({
     <div className="space-y-4">
       <form
         onSubmit={(event) => void handleSubmit(event)}
-        className="space-y-4 rounded-2xl border border-white/15 bg-white/5 p-5 backdrop-blur-md"
+        className="space-y-4 rounded-2xl border border-white/15 bg-white/5 p-4 sm:p-6 backdrop-blur-md"
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="flex items-center gap-2 text-sm font-semibold text-white">
@@ -239,7 +239,7 @@ export function HaircutNotesPanel({
       </form>
 
       {/* ── History ──────────────────────────────────────────────────────── */}
-      <section className="space-y-3 rounded-2xl border border-white/15 bg-white/5 p-5 backdrop-blur-md">
+      <section className="space-y-3 rounded-2xl border border-white/15 bg-white/5 p-4 sm:p-6 backdrop-blur-md">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="flex items-center gap-2 text-sm font-semibold text-white">
             <BookOpenText className="h-4 w-4 text-cyan-300" />

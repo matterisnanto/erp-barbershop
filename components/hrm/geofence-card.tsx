@@ -87,7 +87,7 @@ export function GeofenceCard({
   const markerY = 50 + markerRadiusPercent * Math.sin(markerAngle);
 
   return (
-    <section className="glass-card space-y-4 p-5">
+    <section className="glass-card space-y-4 p-4 sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0 space-y-1">
           <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-white">

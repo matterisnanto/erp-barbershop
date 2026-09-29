@@ -147,9 +147,9 @@ export function BarberPortalShell({
           <span className="absolute -right-16 bottom-20 h-56 w-56 rounded-full bg-violet-500/20 blur-3xl" />
         </span>
 
-        <div className="relative z-10 mx-auto w-full max-w-md space-y-4">
+        <div className="relative z-10 mx-auto w-full max-w-md space-y-4 overflow-x-hidden">
           {/* ── Identity ─────────────────────────────────────────────────── */}
-          <header className="relative overflow-hidden rounded-2xl border border-white/15 bg-white/5 p-5 shadow-xl backdrop-blur-xl">
+          <header className="relative overflow-hidden rounded-2xl border border-white/15 bg-white/5 p-4 sm:p-6 shadow-xl backdrop-blur-xl">
             <div className="relative z-10 flex items-center gap-4">
               <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-cyan-400 to-violet-600 text-base font-bold text-white shadow-lg shadow-cyan-500/25">
                 {initialsFrom(barberName)}

@@ -192,7 +192,7 @@ export function PhotoCapture({
         )}
       </div>
 
-      <div className="relative aspect-square w-full overflow-hidden rounded-2xl border border-white/20 bg-slate-950/40 dark:border-white/10 sm:aspect-[4/3]">
+      <div className="relative aspect-square w-full max-w-xs mx-auto overflow-hidden rounded-xl border border-white/20 bg-slate-950/40 dark:border-white/10 sm:aspect-[4/3]">
         {capture ? (
           // eslint-disable-next-line @next/next/no-img-element -- data URL preview, not routed through the image optimiser
           <img
