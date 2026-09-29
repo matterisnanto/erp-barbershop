@@ -12,7 +12,11 @@ import {
   fetchBarberMonthAction,
   fetchCommissionTiersAction,
 } from "@/app/(dashboard)/hrm/actions";
-import { BarberBottomNav, type PortalTabId } from "@/components/barber/barber-bottom-nav";
+import {
+  BarberBottomNav,
+  BarberDesktopNav,
+  type PortalTabId,
+} from "@/components/barber/barber-bottom-nav";
 import { BarberDashboard } from "@/components/barber/barber-dashboard";
 import { CommissionTracker } from "@/components/barber/commission-tracker";
 import { HaircutNotesPanel } from "@/components/barber/haircut-notes-panel";
@@ -112,23 +116,18 @@ export function BarberPortalShell({
 
   return (
     <div className="dark">
-      {/*
-       * A dark "phone stage". The `dark` scope only flips Tailwind's dark:
-       * variants — the panels are translucent, so they still need something dark
-       * to sit on when the app theme is light. Note there is deliberately no
-       * `overflow-hidden` here: it would turn this into a scroll container and
-       * break the sticky tab bar below.
-       */}
-      <div className="relative mx-auto w-full rounded-[28px] border border-white/10 bg-slate-950/90 p-3 shadow-2xl sm:p-4">
+      {/* A dark "phone stage": the `dark` scope flips Tailwind dark: variants.
+          Panels are translucent — they need a dark surface underneath. */}
+      <div className="relative mx-auto w-full rounded-2xl border border-white/10 bg-slate-950/90 p-3 shadow-2xl sm:rounded-[28px] sm:p-4">
         <span
           aria-hidden
-          className="pointer-events-none absolute inset-0 overflow-hidden rounded-[28px]"
+          className="pointer-events-none absolute inset-0 overflow-hidden rounded-2xl sm:rounded-[28px]"
         >
           <span className="absolute -left-16 top-12 h-48 w-48 rounded-full bg-cyan-500/20 blur-3xl" />
           <span className="absolute -right-16 bottom-20 h-56 w-56 rounded-full bg-violet-500/20 blur-3xl" />
         </span>
 
-        <div className="relative z-10 mx-auto w-full space-y-4 pb-24">
+        <div className="relative z-10 mx-auto w-full space-y-4">
           {/* ── Identity ─────────────────────────────────────────────────── */}
           <header className="relative overflow-hidden rounded-2xl border bg-card p-4 shadow-sm sm:p-6">
             <div className="relative z-10 flex items-center gap-4">
@@ -150,7 +149,7 @@ export function BarberPortalShell({
                   </Badge>
                   <Badge variant="glass">
                     <Smartphone className="h-3 w-3" />
-                    Portal Mobile
+                    Portal
                   </Badge>
                 </div>
               </div>
@@ -159,6 +158,9 @@ export function BarberPortalShell({
             <span className="pointer-events-none absolute -right-8 -top-10 h-36 w-36 rounded-full bg-violet-500/25 blur-3xl" />
             <span className="pointer-events-none absolute -bottom-12 -left-6 h-32 w-32 rounded-full bg-cyan-400/20 blur-3xl" />
           </header>
+
+          {/* ── Desktop horizontal tab bar ──────────────────────────────── */}
+          <BarberDesktopNav activeTab={activeTab} onTabChange={setActiveTab} />
 
           <HrmSyncBar
             isOnline={sync.isOnline}
@@ -249,11 +251,11 @@ export function BarberPortalShell({
               ) : null}
             </motion.div>
           </AnimatePresence>
-
-          {/* ── Bottom tab bar ───────────────────────────────────────────── */}
-          <BarberBottomNav activeTab={activeTab} onTabChange={setActiveTab} />
         </div>
       </div>
+
+      {/* ── Mobile bottom tab bar ──────────────────────────────────────── */}
+      <BarberBottomNav activeTab={activeTab} onTabChange={setActiveTab} />
     </div>
   );
 }

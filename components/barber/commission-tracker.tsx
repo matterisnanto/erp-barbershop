@@ -176,7 +176,7 @@ export function CommissionTracker({
       </motion.section>
 
       {/* ── Stat grid ────────────────────────────────────────────────────── */}
-      <section className="grid grid-cols-2 gap-3">
+      <section className="grid grid-cols-2 gap-3 md:grid-cols-4">
         {[
           {
             label: "Komisi Terkumpul",

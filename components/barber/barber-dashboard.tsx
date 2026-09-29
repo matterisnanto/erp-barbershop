@@ -81,8 +81,8 @@ export function BarberDashboard({
         </div>
       </motion.section>
 
-      {/* ── Performance 2×2 ─────────────────────────────── */}
-      <section className="grid grid-cols-2 gap-3">
+      {/* ── Performance 2×2 → 4 col on desktop ─────────────────────── */}
+      <section className="grid grid-cols-2 gap-3 md:grid-cols-4">
         {[
           { label: "Antrean", value: `${queue.length}`, sublabel: "menunggu", Icon: Users, color: "text-violet-600 dark:text-violet-300" },
           { label: "Total Potong", value: `${summary.transactions}`, sublabel: "bulan ini", Icon: ScissorsIcon, color: "text-cyan-600 dark:text-cyan-300" },
