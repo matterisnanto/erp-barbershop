@@ -1,9 +1,12 @@
 "use client";
 
+import { useState } from "react";
 import { motion } from "framer-motion";
-import { Settings, Building, ReceiptText, Globe, Bell, Palette } from "lucide-react";
+import { Settings, Building, ReceiptText, Globe, Bell, Palette, ShieldCheck } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { PinPolicySettings } from "@/components/pin-policy/pin-policy-settings";
+import { cn } from "@/lib/utils";
 
 const stagger = { hidden: {}, show: { transition: { staggerChildren: 0.06 } } };
 const up = { hidden: { opacity: 0, y: 16 }, show: { opacity: 1, y: 0, transition: { duration: 0.4 } } };
@@ -42,35 +45,68 @@ function SettingCard({ item }: { item: SettingItem }) {
   );
 }
 
+type SettingsTab = "general" | "pin";
+
 export function SettingsPageClient() {
+  const [activeTab, setActiveTab] = useState<SettingsTab>("general");
+
+  const tabs: { key: SettingsTab; label: string; icon: typeof Settings }[] = [
+    { key: "general", label: "Preferensi Umum", icon: Settings },
+    { key: "pin", label: "Otorisasi PIN & Keamanan Data", icon: ShieldCheck },
+  ];
+
   return (
     <motion.div variants={stagger} initial="hidden" animate="show" className="space-y-6">
       <motion.div variants={up} className="space-y-1">
         <h1 className="flex items-center gap-2 text-xl font-bold tracking-tight text-slate-900 dark:text-white">
-          <Settings className="h-5 w-5 text-cyan-500" /> Preferensi Sistem
+          <Settings className="h-5 w-5 text-cyan-500" /> Pengaturan Sistem
         </h1>
-        <p className="text-sm text-slate-600 dark:text-slate-400">Pengaturan umum BarberX ERP: konfigurasi global, notifikasi, dan tampilan.</p>
+        <p className="text-sm text-slate-600 dark:text-slate-400">Pengaturan umum BarberX ERP: konfigurasi global, keamanan, notifikasi, dan tampilan.</p>
       </motion.div>
 
-      <div className="grid gap-4 lg:grid-cols-2">
-        <motion.div variants={up} className="space-y-3">
-          <h2 className="flex items-center gap-2 text-base font-semibold text-slate-900 dark:text-white">
-            <Building className="h-4 w-4 text-violet-500" /> Umum
-          </h2>
-          <Card className="glass-card"><CardContent className="p-4 space-y-3">
-            {GENERAL.map((s) => <SettingCard key={s.label} item={s} />)}
-          </CardContent></Card>
-        </motion.div>
+      {/* Tab Bar */}
+      <motion.div variants={up} className="flex gap-1 rounded-xl border border-white/15 bg-white/5 p-1">
+        {tabs.map((tab) => {
+          const Icon = tab.icon;
+          return (
+            <button key={tab.key} onClick={() => setActiveTab(tab.key)}
+              className={cn("flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-all",
+                activeTab === tab.key ? "border border-cyan-400/30 bg-cyan-400/15 text-cyan-700 dark:text-cyan-300"
+                  : "text-slate-500 hover:bg-white/10 hover:text-slate-700 dark:hover:text-slate-300")}>
+              <Icon className="h-4 w-4" />{tab.label}
+            </button>
+          );
+        })}
+      </motion.div>
 
-        <motion.div variants={up} className="space-y-3">
-          <h2 className="flex items-center gap-2 text-base font-semibold text-slate-900 dark:text-white">
-            <Bell className="h-4 w-4 text-amber-500" /> Notifikasi
-          </h2>
-          <Card className="glass-card"><CardContent className="p-4 space-y-3">
-            {NOTIFY.map((s) => <SettingCard key={s.label} item={s} />)}
-          </CardContent></Card>
+      {/* Tab Content */}
+      {activeTab === "general" && (
+        <div className="grid gap-4 lg:grid-cols-2">
+          <motion.div variants={up} className="space-y-3">
+            <h2 className="flex items-center gap-2 text-base font-semibold text-slate-900 dark:text-white">
+              <Building className="h-4 w-4 text-violet-500" /> Umum
+            </h2>
+            <Card className="glass-card"><CardContent className="p-4 space-y-3">
+              {GENERAL.map((s) => <SettingCard key={s.label} item={s} />)}
+            </CardContent></Card>
+          </motion.div>
+
+          <motion.div variants={up} className="space-y-3">
+            <h2 className="flex items-center gap-2 text-base font-semibold text-slate-900 dark:text-white">
+              <Bell className="h-4 w-4 text-amber-500" /> Notifikasi
+            </h2>
+            <Card className="glass-card"><CardContent className="p-4 space-y-3">
+              {NOTIFY.map((s) => <SettingCard key={s.label} item={s} />)}
+            </CardContent></Card>
+          </motion.div>
+        </div>
+      )}
+
+      {activeTab === "pin" && (
+        <motion.div variants={up}>
+          <PinPolicySettings />
         </motion.div>
-      </div>
+      )}
     </motion.div>
   );
 }

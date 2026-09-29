@@ -11,6 +11,27 @@ import {
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/components/ui/toaster";
 import { cn } from "@/lib/utils";
+import { usePinPolicy } from "@/lib/pin-policy/hooks";
+import { PIN_ROLE_LEVEL_LABELS } from "@/lib/pin-policy/types";
+import type { PinRoleLevel } from "@/lib/pin-policy/types";
+import { useWorkspace } from "@/components/providers/workspace-provider";
+
+const DEMO_PINS: Record<string, string> = {
+  "123456": "SUPER_ADMIN",
+  "654321": "BRANCH_MANAGER",
+  "112233": "BRANCH_MANAGER",
+  "334455": "AREA_MANAGER",
+};
+
+const ROLE_HIERARCHY: Record<string, number> = {
+  SUPER_ADMIN: 5, AREA_MANAGER: 4, BRANCH_MANAGER: 3, CASHIER: 2, BARBER: 1,
+};
+const LEVEL_HIERARCHY: Record<string, number> = {
+  SUPER_ADMIN: 5, AREA_MANAGER: 4, BRANCH_MANAGER: 3,
+};
+function roleMeetsMinimum(userRole: string, minLevel: PinRoleLevel): boolean {
+  return (ROLE_HIERARCHY[userRole] ?? 0) >= (LEVEL_HIERARCHY[minLevel] ?? 99);
+}
 
 interface SupervisorPinModalProps {
   open: boolean;
@@ -18,17 +39,38 @@ interface SupervisorPinModalProps {
   actionId: string;
   actionLabel: string;
   onAuthorized: () => void;
+  overrideMinRole?: PinRoleLevel;
 }
 
 export function SupervisorPinModal({
-  open, onOpenChange, actionId: _actionId, actionLabel, onAuthorized,
+  open, onOpenChange, actionId, actionLabel, onAuthorized, overrideMinRole,
 }: SupervisorPinModalProps) {
   const { toast } = useToast();
+  const { isPinRequired, getMinRole, recordAudit } = usePinPolicy();
+  const { user } = useWorkspace();
   const [pin, setPin] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [isPending, setIsPending] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
+  const pinRequired = isPinRequired(actionId);
+  const minRole = overrideMinRole ?? getMinRole(actionId);
+  const minRoleLabel = PIN_ROLE_LEVEL_LABELS[minRole];
+
+  useEffect(() => {
+    if (open && !pinRequired) {
+      const t = window.setTimeout(() => {
+        recordAudit({
+          actionId, actionLabel,
+          performedBy: user.name, performedByRole: user.role,
+          authorizedBy: "Otomatis (Kebijakan PIN Nonaktif)", authorizedByRole: user.role,
+          payloadChanges: "",
+        });
+        onOpenChange(false); onAuthorized();
+      }, 50);
+      return () => window.clearTimeout(t);
+    }
+  }, [open, pinRequired, actionId, actionLabel, onAuthorized, onOpenChange, recordAudit, user.name, user.role]);
   useEffect(() => {
     if (open) {
       const t = window.setTimeout(() => inputRef.current?.focus(), 150);
@@ -44,32 +86,39 @@ export function SupervisorPinModal({
   }, [open]);
 
   const validatePin = useCallback((candidate: string) => {
-    const DEMO_PINS: Record<string, string> = {
-      "123456": "SUPER_ADMIN",
-      "654321": "BRANCH_MANAGER",
-      "112233": "BRANCH_MANAGER",
-      "334455": "AREA_MANAGER",
-    };
     const role = DEMO_PINS[candidate];
     if (!role) {
-      setError("PIN tidak valid. Hanya PIN Branch Manager / Super Admin yang diterima.");
+      setError("PIN tidak valid. Hanya PIN Supervisor yang diterima.");
       toast("PIN supervisor salah \u2014 aksi dibatalkan.", "error");
       setPin("");
       return;
     }
     if (role === "CASHIER" || role === "BARBER") {
-      setError("PIN harus milik Branch Manager / Super Admin.");
+      setError("PIN harus milik Branch Manager / Area Manager / Super Admin.");
       toast("PIN supervisor salah.", "error");
+      setPin("");
+      return;
+    }
+    if (!roleMeetsMinimum(role, minRole)) {
+      setError(`PIN ini adalah ${role}. Diperlukan minimal: ${minRoleLabel}.`);
+      toast(`Role PIN tidak mencukupi. Minimal: ${minRoleLabel}.`, "error");
       setPin("");
       return;
     }
     setIsPending(true);
     window.setTimeout(() => {
       setIsPending(false); setPin(""); setError(null);
-      onOpenChange(false); onAuthorized();
+      onOpenChange(false);
+      recordAudit({
+        actionId, actionLabel,
+        performedBy: user.name, performedByRole: user.role,
+        authorizedBy: `${role} (PIN)`, authorizedByRole: role as PinRoleLevel,
+        payloadChanges: "",
+      });
+      onAuthorized();
       toast(actionLabel + " berhasil diotorisasi.", "success");
     }, 400);
-  }, [actionLabel, onAuthorized, onOpenChange, toast]);
+  }, [actionId, actionLabel, minRole, minRoleLabel, onAuthorized, onOpenChange, recordAudit, toast, user.name, user.role]);
 
   function handleDigit(d: string) {
     setError(null);
@@ -79,6 +128,9 @@ export function SupervisorPinModal({
   }
   function handleBackspace() { setError(null); setPin(p => p.slice(0, -1)); }
   function handleSubmit(e: React.FormEvent) { e.preventDefault(); if (pin.length === 6) validatePin(pin); }
+
+  if (!pinRequired) return null;
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-sm">
@@ -88,11 +140,10 @@ export function SupervisorPinModal({
           </span>
           <DialogTitle className="text-lg">Otorisasi Supervisor</DialogTitle>
           <DialogDescription>
-            Masukkan PIN 6-digit <strong>Branch Manager / Super Admin</strong> untuk menyetujui:{" "}
+            Masukkan PIN 6-digit <strong>{minRoleLabel}</strong> untuk menyetujui:{" "}
             <span className="font-medium text-slate-900 dark:text-white">{actionLabel}</span>
           </DialogDescription>
         </DialogHeader>
-
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
             <Label>PIN Supervisor 6 Digit</Label>
@@ -104,7 +155,7 @@ export function SupervisorPinModal({
                     : pin.length > i ? "border-cyan-400/50 bg-cyan-500/10 text-cyan-600 dark:text-cyan-300"
                     : "border-white/15 bg-white/5 dark:border-white/10 dark:bg-black/20",
                 )}>
-                  {pin.length > i ? "●" : ""}
+                  {pin.length > i ? "\u25cf" : ""}
                 </div>
               ))}
             </div>
@@ -144,7 +195,6 @@ export function SupervisorPinModal({
             </div>
           ) : null}
         </form>
-
         <DialogFooter>
           <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={isPending}>Batal</Button>
           <Button type="button" disabled={isPending || pin.length !== 6} onClick={() => validatePin(pin)}>
