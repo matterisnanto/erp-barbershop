@@ -61,11 +61,11 @@ export default function BiPageClient() {
           const Icon = kpiIcons[kpi.id] ?? TrendingUp;
           return (
             <Card key={kpi.id} className="glass-card group overflow-hidden">
-              <CardContent className="p-4">
+              <CardContent className="p-3 sm:p-5">
                 <div className="flex items-start justify-between">
                   <div className="space-y-1.5">
-                    <p className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">{kpi.label}</p>
-                    <p className={cn("text-2xl font-bold tabular-nums tracking-tight", kpi.color)}>{kpi.value}</p>
+                    <p className="text-[11px] font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">{kpi.label}</p>
+                    <p className={cn("text-base sm:text-xl font-bold tabular-nums tracking-tight", kpi.color)}>{kpi.value}</p>
                     <div className="flex items-center gap-1.5">
                       <span className={cn("inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[10px] font-semibold", kpi.trend === "up" ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400" : "bg-red-500/15 text-red-600 dark:text-red-400")}>
                         {kpi.trend === "up" ? <TrendingUp className="h-2.5 w-2.5" /> : <TrendingDown className="h-2.5 w-2.5" />}
@@ -99,7 +99,7 @@ export default function BiPageClient() {
                 ))}
               </div>
             </CardHeader>
-            <CardContent className="h-[260px]">
+            <CardContent className="h-[250px] sm:h-[400px]">
               {tm === "daily" ? (
                 <ResponsiveContainer width="100%" height="100%">
                   <AreaChart data={DAILY_REVENUE} margin={{ top: 5, right: 10, left: -10, bottom: 0 }}>

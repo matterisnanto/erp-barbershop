@@ -16,10 +16,11 @@ import { cn } from "@/lib/utils";
 
 interface BranchSwitcherProps {
   className?: string;
+  compact?: boolean;
 }
 
 /** Header dropdown that switches the active branch for every branch-scoped view. */
-export function BranchSwitcher({ className }: BranchSwitcherProps) {
+export function BranchSwitcher({ className, compact }: BranchSwitcherProps) {
   const { branches, activeBranch, activeBranchId, setActiveBranchId } =
     useWorkspace();
 
@@ -27,22 +28,30 @@ export function BranchSwitcher({ className }: BranchSwitcherProps) {
     <DropdownMenu>
       <DropdownMenuTrigger
         className={cn(
-          "glass-button flex h-11 max-w-[15rem] items-center gap-2 px-3 text-left",
+          compact
+            ? "glass-button flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-muted/50 text-foreground transition-colors hover:bg-muted"
+            : "glass-button flex h-11 max-w-[15rem] items-center gap-2 px-3 text-left",
           className,
         )}
       >
-        <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-gradient-to-br from-cyan-400/80 to-blue-600/80">
-          <Building2 className="h-3.5 w-3.5 text-white" />
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className="block truncate text-xs font-semibold text-slate-900 dark:text-white">
-            {activeBranch.name}
-          </span>
-          <span className="block truncate text-[10px] text-slate-600 dark:text-slate-300/80">
-            {activeBranch.city}
-          </span>
-        </span>
-        <ChevronDown className="h-4 w-4 shrink-0 text-slate-700 dark:text-white" />
+        {compact ? (
+          <Building2 className="h-4 w-4" />
+        ) : (
+          <>
+            <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-gradient-to-br from-cyan-400/80 to-blue-600/80">
+              <Building2 className="h-3.5 w-3.5 text-white" />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-xs font-semibold text-slate-900 dark:text-white">
+                {activeBranch.name}
+              </span>
+              <span className="block truncate text-[10px] text-slate-600 dark:text-slate-300/80">
+                {activeBranch.city}
+              </span>
+            </span>
+            <ChevronDown className="h-4 w-4 shrink-0 text-slate-700 dark:text-white" />
+          </>
+        )}
       </DropdownMenuTrigger>
 
       <DropdownMenuContent align="end" className="w-72">
