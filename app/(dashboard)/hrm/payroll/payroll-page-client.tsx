@@ -1,9 +1,14 @@
 "use client";
 
+import { useState } from "react";
 import { motion } from "framer-motion";
-import { CalendarClock, DollarSign, TrendingUp, Calculator } from "lucide-react";
+import { CalendarClock, DollarSign, TrendingUp, Calculator, Settings, Printer } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { PayrollPeriodConfig } from "@/components/hrm/payroll-period-config";
+import { PayslipDialog } from "@/components/hrm/payroll-slip-dialog";
+import { cn } from "@/lib/utils";
 
 
 const stagger = { hidden: {}, show: { transition: { staggerChildren: 0.06 } } };
@@ -26,16 +31,25 @@ const PAYROLL: PayrollRow[] = [
 
 function fmtRp(n: number) { return `Rp ${n.toLocaleString("id-ID")}`; }
 export function PayrollPageClient() {
+  const [configOpen, setConfigOpen] = useState(false);
+  const [slipTarget, setSlipTarget] = useState<PayrollRow | null>(null);
   const totalPayroll = PAYROLL.reduce((s, r) => s + r.total, 0);
   const totalCommission = PAYROLL.reduce((s, r) => s + r.commission, 0);
   const avgPay = Math.round(totalPayroll / PAYROLL.length);
+  const now = new Date();
+  const periodLabel = `${now.toLocaleString("id-ID", { month: "long" })} ${now.getFullYear()}`;
   return (
     <motion.div variants={stagger} initial="hidden" animate="show" className="space-y-6">
-      <motion.div variants={up} className="space-y-1">
-        <h1 className="flex items-center gap-2 text-xl font-bold tracking-tight text-slate-900 dark:text-white">
-          <CalendarClock className="h-5 w-5 text-cyan-500" /> Payroll &amp; Komisi
-        </h1>
-        <p className="text-sm text-slate-600 dark:text-slate-400">Perhitungan gaji, komisi progresif, dan bonus karyawan bulanan.</p>
+      <motion.div variants={up} className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="space-y-1">
+          <h1 className="flex items-center gap-2 text-xl font-bold tracking-tight text-slate-900 dark:text-white">
+            <CalendarClock className="h-5 w-5 text-cyan-500" /> Payroll &amp; Komisi
+          </h1>
+          <p className="text-sm text-slate-600 dark:text-slate-400">Perhitungan gaji, komisi progresif, dan bonus karyawan bulanan.</p>
+        </div>
+        <Button variant="glass" size="sm" onClick={() => setConfigOpen(true)} className="shrink-0">
+          <Settings className="h-3 w-3" /> Konfigurasi Periode
+        </Button>
       </motion.div>
 
       <motion.div variants={up} className="grid gap-3 sm:grid-cols-3">
@@ -58,10 +72,10 @@ export function PayrollPageClient() {
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead><tr className="border-b border-white/10 text-left text-[11px] uppercase tracking-wide text-slate-500 dark:text-slate-400">
-                  <th className="p-4">Karyawan</th><th className="p-4">Cabang</th><th className="p-4 text-right">Gaji Pokok</th><th className="p-4 text-right">Komisi</th><th className="p-4 text-right">Bonus</th><th className="p-4 text-right">Total</th><th className="p-4">Tier</th>
+                  <th className="p-4">Karyawan</th><th className="p-4">Cabang</th><th className="p-4 text-right">Gaji Pokok</th><th className="p-4 text-right">Komisi</th><th className="p-4 text-right">Bonus</th><th className="p-4 text-right">Total</th><th className="p-4">Tier</th><th className="p-4 text-right">Slip</th>
                 </tr></thead>
                 <tbody>{PAYROLL.map((r, i) => (
-                  <tr key={i} className="border-b border-white/5 hover:bg-white/5 transition-colors">
+                  <tr key={i} className={cn("border-b border-white/5 hover:bg-white/5 transition-colors", i % 2 === 0 && "bg-white/[0.02]")}>
                     <td className="p-4"><p className="font-semibold text-slate-900 dark:text-white">{r.name}</p><p className="text-[11px] text-slate-500">{r.role}</p></td>
                     <td className="p-4 text-slate-600 dark:text-slate-400">{r.branch}</td>
                     <td className="p-4 text-right tabular-nums text-slate-700 dark:text-slate-300">{fmtRp(r.basePay)}</td>
@@ -69,6 +83,11 @@ export function PayrollPageClient() {
                     <td className="p-4 text-right tabular-nums text-amber-600 dark:text-amber-400">{fmtRp(r.bonus)}</td>
                     <td className="p-4 text-right font-bold tabular-nums text-emerald-600 dark:text-emerald-400">{fmtRp(r.total)}</td>
                     <td className="p-4"><Badge variant="glass" className="text-[10px]">{r.tier}</Badge></td>
+                    <td className="p-4 text-right">
+                      <Button variant="ghost" size="sm" onClick={() => setSlipTarget(r)} className="h-7 px-2 text-[10px]">
+                        <Printer className="h-3 w-3 mr-1" /> Slip
+                      </Button>
+                    </td>
                   </tr>
                 ))}</tbody>
               </table>
@@ -76,6 +95,14 @@ export function PayrollPageClient() {
           </CardContent>
         </Card>
       </motion.div>
+
+      <PayrollPeriodConfig open={configOpen} onOpenChange={setConfigOpen} />
+      <PayslipDialog
+        open={!!slipTarget}
+        onOpenChange={(o) => { if (!o) setSlipTarget(null); }}
+        employee={slipTarget}
+        period={periodLabel}
+      />
     </motion.div>
   );
 }

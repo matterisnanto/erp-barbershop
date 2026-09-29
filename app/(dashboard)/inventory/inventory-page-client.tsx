@@ -4,7 +4,7 @@ import { useCallback, useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import {
   Boxes, AlertTriangle, Package, ShoppingCart, Plus, Pencil, Trash2,
-  Search, PackagePlus, Edit3,
+  Search, PackagePlus, Edit3, ClipboardList,
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -15,6 +15,7 @@ import { Select } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogClose } from "@/components/ui/dialog";
 import { useToast } from "@/components/ui/toaster";
 import { SupervisorPinModal } from "@/components/ui/supervisor-pin-modal";
+import { StockOpnameForm } from "@/components/inventory/stock-opname-form";
 import { cn } from "@/lib/utils";
 import { useWorkspace } from "@/components/providers/workspace-provider";
 import { hasActionPermission } from "@/lib/auth/rbac";
@@ -61,6 +62,7 @@ export function InventoryPageClient() {
   const [pinModalOpen, setPinModalOpen] = useState(false);
   const [pinAction, setPinAction] = useState<"add" | "edit" | "delete">("add");
   const [pendingAction, setPendingAction] = useState<(() => void) | null>(null);
+  const [stockOpnameOpen, setStockOpnameOpen] = useState(false);
 
   const isSuperAdmin = user.role === "SUPER_ADMIN";
 
@@ -141,9 +143,14 @@ export function InventoryPageClient() {
           <p className="text-sm text-slate-600 dark:text-slate-400">Inventaris real-time produk retail &amp; consumable per cabang.</p>
         </div>
         {canAdd() && (
-          <Button variant="primary" onClick={openAdd} className="shrink-0">
-            <Plus className="h-4 w-4" /> Tambah Barang Baru
-          </Button>
+          <div className="flex gap-2 shrink-0">
+            <Button variant="glass" onClick={() => setStockOpnameOpen(true)}>
+              <ClipboardList className="h-4 w-4" /> Stock Opname
+            </Button>
+            <Button variant="primary" onClick={openAdd}>
+              <Plus className="h-4 w-4" /> Tambah Barang Baru
+            </Button>
+          </div>
         )}
       </motion.div>
 
@@ -262,6 +269,7 @@ export function InventoryPageClient() {
         </DialogContent>
       </Dialog>
 
+      <StockOpnameForm open={stockOpnameOpen} onOpenChange={setStockOpnameOpen} />
       <SupervisorPinModal
         open={pinModalOpen}
         onOpenChange={setPinModalOpen}

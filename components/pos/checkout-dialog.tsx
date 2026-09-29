@@ -37,7 +37,11 @@ import {
   describeQrisMerchant,
   isQrisConfigured,
 } from "@/lib/pos/qris";
+import { DEMO_CUSTOMERS, DEMO_SUBSCRIPTIONS } from "@/lib/crm/demo";
+import { deductMembershipSession, isHappyHourActive } from "@/lib/crm/rules";
+import { DEMO_HAPPY_HOUR_PROMOS } from "@/lib/crm/demo";
 import type { CartTotals, PaymentSplit, TenderMethod } from "@/lib/pos/types";
+import type { POSDiscountResult } from "@/lib/crm/types";
 import { cn, formatRupiah } from "@/lib/utils";
 
 interface CheckoutDialogProps {
@@ -79,6 +83,31 @@ export function CheckoutDialog({
   const [customerName, setCustomerName] = useState("");
   const [customerPhone, setCustomerPhone] = useState("");
   const [error, setError] = useState<string | null>(null);
+
+  // ── CRM Integration: membership & happy-hour discount ─────────────────────
+  const [crmDiscount, setCrmDiscount] = useState<POSDiscountResult | null>(null);
+
+  // Lookup membership when phone is entered
+  useEffect(() => {
+    if (!customerPhone || customerPhone.length < 8) { setCrmDiscount(null); return; }
+    const clean = customerPhone.replace(/\D/g, "");
+    const customer = DEMO_CUSTOMERS.find((c) => c.phone.replace(/\D/g, "").includes(clean));
+    if (!customer) { setCrmDiscount(null); return; }
+    const sub = DEMO_SUBSCRIPTIONS.find((s) => s.customerId === customer.id && s.status === "ACTIVE" && s.sessionsRemaining > 0);
+    if (sub) {
+      setCrmDiscount(deductMembershipSession({ sessionsRemaining: sub.sessionsRemaining, packageName: sub.packageName }, totals.subtotal));
+      return;
+    }
+    // Check happy hour
+    const now = new Date();
+    const activePromo = DEMO_HAPPY_HOUR_PROMOS.find((p) => isHappyHourActive(p, now));
+    if (activePromo) {
+      const discountAmt = Math.round(totals.subtotal * activePromo.discountPercent / 100);
+      setCrmDiscount({ type: "HAPPY_HOUR", description: `${activePromo.name} — ${activePromo.discountPercent}%`, discountPercent: activePromo.discountPercent, discountAmount: discountAmt, newQuotaRemaining: null });
+    } else {
+      setCrmDiscount(null);
+    }
+  }, [customerPhone, totals.subtotal]);
 
   const qrisPayload = useMemo(
     () => buildDynamicQrisPayload({ amount: totals.total, reference }),
@@ -392,6 +421,16 @@ export function CheckoutDialog({
             />
           </div>
         </div>
+
+        {crmDiscount && crmDiscount.type !== "NONE" && (
+          <div className="flex items-center gap-2.5 rounded-xl border border-emerald-400/30 bg-emerald-400/10 p-3 text-sm">
+            <Badge variant="success" className="text-[10px]">{crmDiscount.type === "MEMBERSHIP" ? "MEMBER" : "PROMO"}</Badge>
+            <div className="flex-1">
+              <span className="text-xs font-semibold text-emerald-700 dark:text-emerald-300">{crmDiscount.description}</span>
+              <span className="block text-[10px] text-emerald-600/70">Diskon: {formatRupiah(crmDiscount.discountAmount)}</span>
+            </div>
+          </div>
+        )}
 
         {error ? (
           <div
