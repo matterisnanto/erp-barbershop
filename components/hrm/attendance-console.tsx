@@ -381,7 +381,7 @@ export function AttendanceConsole({
               </Badge>
             </div>
 
-            <p className="rounded-2xl border border-white/15 bg-white/5 px-3 py-2 text-[11px] leading-relaxed text-slate-600 dark:border-white/10 dark:text-slate-300">
+            <p className="rounded-2xl border bg-card px-3 py-2 text-[11px] leading-relaxed shadow-sm text-slate-600 dark:text-slate-300">
               {nextKind === "CLOCK_IN"
                 ? "Belum ada clock-in hari ini. Absen masuk memerlukan posisi dalam radius dan foto selfie."
                 : "Anda sedang bertugas. Absen keluar akan mengisi jam pulang pada catatan yang sama."}

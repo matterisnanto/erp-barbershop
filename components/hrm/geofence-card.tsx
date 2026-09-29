@@ -142,7 +142,7 @@ export function GeofenceCard({
 
         {/* Metrics */}
         <dl className="grid gap-3">
-          <div className="flex items-center justify-between gap-3 rounded-2xl border border-white/15 bg-white/5 px-4 py-3 dark:border-white/10">
+          <div className="flex items-center justify-between gap-3 rounded-2xl border bg-card px-4 py-3 shadow-sm">
             <dt className="text-xs text-slate-600 dark:text-slate-400">
               Jarak ke cabang
             </dt>
@@ -151,7 +151,7 @@ export function GeofenceCard({
             </dd>
           </div>
 
-          <div className="flex items-center justify-between gap-3 rounded-2xl border border-white/15 bg-white/5 px-4 py-3 dark:border-white/10">
+          <div className="flex items-center justify-between gap-3 rounded-2xl border bg-card px-4 py-3 shadow-sm">
             <dt className="text-xs text-slate-600 dark:text-slate-400">
               Akurasi GPS
             </dt>
@@ -167,7 +167,7 @@ export function GeofenceCard({
             </dd>
           </div>
 
-          <div className="flex items-center justify-between gap-3 rounded-2xl border border-white/15 bg-white/5 px-4 py-3 dark:border-white/10">
+          <div className="flex items-center justify-between gap-3 rounded-2xl border bg-card px-4 py-3 shadow-sm">
             <dt className="text-xs text-slate-600 dark:text-slate-400">
               Koordinat
             </dt>

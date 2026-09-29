@@ -145,7 +145,7 @@ export function HaircutNotesPanel({
     <div className="space-y-4">
       <form
         onSubmit={(event) => void handleSubmit(event)}
-        className="space-y-4 rounded-2xl border border-white/15 bg-white/5 p-4 sm:p-6 backdrop-blur-md"
+        className="space-y-4 rounded-2xl border bg-card p-4 shadow-sm sm:p-6"
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="flex items-center gap-2 text-sm font-semibold text-white">
@@ -158,7 +158,7 @@ export function HaircutNotesPanel({
           </Badge>
         </div>
 
-        <p className="rounded-2xl border border-white/15 bg-white/5 px-3 py-2 text-[11px] leading-relaxed text-slate-300">
+        <p className="rounded-2xl border bg-card px-3 py-2 text-[11px] leading-relaxed text-slate-300 shadow-sm">
           Nomor HP menjadi identitas pelanggan. Bila nomor sudah pernah
           dicatat, riwayat potongan barber lain otomatis menyatu di satu profil —
           lengkap dengan foto hasil cukuran sebelumnya.
@@ -205,7 +205,7 @@ export function HaircutNotesPanel({
           </p>
         </div>
 
-        <div className="rounded-2xl border border-white/15 bg-white/5 p-4">
+        <div className="rounded-2xl border bg-card p-4 shadow-sm">
           <PhotoCapture
             capture={photo}
             onCapture={setPhoto}
@@ -232,14 +232,14 @@ export function HaircutNotesPanel({
           </p>
         ) : null}
 
-        <Button type="submit" size="lg" disabled={isSaving} className="w-full">
+        <Button type="submit" size="lg" disabled={isSaving} className="h-12 w-full rounded-xl text-base font-semibold shadow-md active:scale-95 transition-all gap-2">
           <Scissors className="h-4 w-4" />
           Simpan Catatan
         </Button>
       </form>
 
       {/* ── History ──────────────────────────────────────────────────────── */}
-      <section className="space-y-3 rounded-2xl border border-white/15 bg-white/5 p-4 sm:p-6 backdrop-blur-md">
+      <section className="space-y-3 rounded-2xl border bg-card p-4 shadow-sm sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="flex items-center gap-2 text-sm font-semibold text-white">
             <BookOpenText className="h-4 w-4 text-cyan-300" />
@@ -258,17 +258,17 @@ export function HaircutNotesPanel({
             {notes.map((note) => (
               <article
                 key={note.offlineGuid}
-                className="flex gap-3 rounded-2xl border border-white/15 bg-white/5 p-3"
+                className="flex gap-3 rounded-2xl border bg-card p-3 shadow-sm"
               >
                 {note.photoDataUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element -- locally captured data URL
                   <img
                     src={note.photoDataUrl}
                     alt={`Hasil cukuran ${note.customerName}`}
-                    className="h-16 w-16 shrink-0 rounded-xl border border-white/15 object-cover"
+                    className="h-16 w-16 shrink-0 rounded-xl border object-cover"
                   />
                 ) : (
-                  <span className="grid h-16 w-16 shrink-0 place-items-center rounded-xl border border-white/15 bg-white/5 text-slate-400">
+                  <span className="grid h-16 w-16 shrink-0 place-items-center rounded-xl border bg-muted text-slate-400">
                     <Scissors className="h-5 w-5" />
                   </span>
                 )}

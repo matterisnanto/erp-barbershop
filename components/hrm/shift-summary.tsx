@@ -28,7 +28,7 @@ function EventRow({
   Icon: typeof LogIn;
 }) {
   return (
-    <div className="flex items-center gap-3 rounded-2xl border border-white/15 bg-white/5 p-3 dark:border-white/10">
+    <div className="flex items-center gap-3 rounded-2xl border bg-card p-3 shadow-sm">
       <span
         className={cn(
           "grid h-9 w-9 shrink-0 place-items-center rounded-xl border",

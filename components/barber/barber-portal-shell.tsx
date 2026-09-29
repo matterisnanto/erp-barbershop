@@ -6,6 +6,7 @@ import {
   CalendarClock,
   Camera,
   Crown,
+  Home,
   Info,
   Scissors,
   Smartphone,
@@ -17,6 +18,7 @@ import {
   fetchBarberMonthAction,
   fetchCommissionTiersAction,
 } from "@/app/(dashboard)/hrm/actions";
+import { BarberDashboard } from "@/components/barber/barber-dashboard";
 import { CommissionTracker } from "@/components/barber/commission-tracker";
 import { HaircutNotesPanel } from "@/components/barber/haircut-notes-panel";
 import { LeaveRequestPanel } from "@/components/barber/leave-request-panel";
@@ -30,7 +32,7 @@ import { usePendingCount } from "@/lib/pos/hooks";
 import type { DataSource } from "@/lib/types/workspace";
 import { cn } from "@/lib/utils";
 
-type PortalTabId = "commission" | "notes" | "attendance" | "leave";
+type PortalTabId = "home" | "commission" | "notes" | "attendance" | "leave";
 
 interface PortalTab {
   id: PortalTabId;
@@ -39,6 +41,7 @@ interface PortalTab {
 }
 
 const TABS: PortalTab[] = [
+  { id: "home", label: "Beranda", icon: Home },
   { id: "commission", label: "Komisi", icon: Crown },
   { id: "notes", label: "Catatan", icon: Scissors },
   { id: "attendance", label: "Absensi", icon: Camera },
@@ -94,7 +97,7 @@ export function BarberPortalShell({
   initialSummary,
   initialMonthLabel,
 }: BarberPortalShellProps) {
-  const [activeTab, setActiveTab] = useState<PortalTabId>("commission");
+  const [activeTab, setActiveTab] = useState<PortalTabId>("home");
 
   const sync = useHrmSync();
   const localSummary = useLocalBarberMonth(barberId);
@@ -149,7 +152,7 @@ export function BarberPortalShell({
 
         <div className="relative z-10 mx-auto w-full space-y-4 pb-24">
           {/* ── Identity ─────────────────────────────────────────────────── */}
-          <header className="relative overflow-hidden rounded-2xl border border-white/15 bg-white/5 p-4 sm:p-6 shadow-xl backdrop-blur-xl">
+          <header className="relative overflow-hidden rounded-2xl border bg-card p-4 shadow-sm sm:p-6">
             <div className="relative z-10 flex items-center gap-4">
               <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-cyan-400 to-violet-600 text-base font-bold text-white shadow-lg shadow-cyan-500/25">
                 {initialsFrom(barberName)}
@@ -197,7 +200,7 @@ export function BarberPortalShell({
           ) : null}
 
           {refreshMessage ? (
-            <p className="flex items-start gap-2 rounded-2xl border border-white/15 bg-white/5 px-3 py-2 text-[11px] leading-relaxed text-slate-300">
+            <p className="flex items-start gap-2 rounded-2xl border bg-card px-3 py-2 text-[11px] leading-relaxed text-slate-300 shadow-sm">
               <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
               {refreshMessage}
             </p>
@@ -212,6 +215,18 @@ export function BarberPortalShell({
               exit={{ opacity: 0, y: -8 }}
               transition={{ duration: 0.24, ease: "easeOut" }}
             >
+              {activeTab === "home" ? (
+                <BarberDashboard
+                  barberId={barberId}
+                  barberName={barberName}
+                  branchName={branchName}
+                  branchAddress={branchAddress}
+                  summary={summary}
+                  monthLabel={monthLabel}
+                  mode={mode}
+                />
+              ) : null}
+
               {activeTab === "commission" ? (
                 <CommissionTracker
                   summary={summary}
@@ -262,7 +277,7 @@ export function BarberPortalShell({
             aria-label="Navigasi portal barber"
             className="sticky bottom-3 z-20 rounded-2xl border border-white/15 bg-black/60 p-1.5 shadow-xl backdrop-blur-xl"
           >
-            <div className="grid grid-cols-4 gap-1">
+            <div className="grid grid-cols-5 gap-1">
               {TABS.map((tab) => {
                 const Icon = tab.icon;
                 const isActive = tab.id === activeTab;
@@ -274,7 +289,7 @@ export function BarberPortalShell({
                     onClick={() => setActiveTab(tab.id)}
                     aria-current={isActive ? "page" : undefined}
                     className={cn(
-                      "flex flex-col items-center gap-1 rounded-xl px-2 py-2.5 text-[10px] font-semibold transition-all duration-200",
+                      "flex min-h-[44px] flex-col items-center justify-center gap-1 rounded-xl px-1.5 py-2 text-[10px] font-semibold transition-all duration-200 active:scale-95",
                       isActive
                         ? "border border-white/20 bg-white/15 text-white shadow-md"
                         : "border border-transparent text-slate-400 hover:bg-white/10 hover:text-slate-200",
@@ -282,7 +297,7 @@ export function BarberPortalShell({
                   >
                     <Icon
                       className={cn(
-                        "h-[18px] w-[18px]",
+                        "h-5 w-5",
                         isActive && "text-cyan-300",
                       )}
                       strokeWidth={1.9}

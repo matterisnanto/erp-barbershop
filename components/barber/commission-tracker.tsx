@@ -72,7 +72,7 @@ export function CommissionTracker({
         initial={{ opacity: 0, y: 14 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4, ease: "easeOut" }}
-        className="relative overflow-hidden rounded-2xl border border-white/15 bg-gradient-to-br from-cyan-500/20 via-blue-600/10 to-violet-500/20 p-4 sm:p-6 shadow-xl backdrop-blur-xl"
+        className="w-full rounded-2xl border bg-card p-4 shadow-sm sm:p-6"
       >
         <div className="relative z-10 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -103,7 +103,7 @@ export function CommissionTracker({
           </div>
 
           {/* Tier + progress */}
-          <div className="space-y-2.5 rounded-2xl border border-white/15 bg-white/5 p-4">
+          <div className="space-y-2.5 rounded-2xl border bg-card p-4 shadow-sm">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="flex items-center gap-2 text-sm font-semibold text-white">
                 <Crown className="h-4 w-4 text-amber-300" />
@@ -116,7 +116,7 @@ export function CommissionTracker({
             </div>
 
             <div className="space-y-1.5">
-              <div className="relative h-3 w-full overflow-hidden rounded-full border border-white/15 bg-white/10">
+              <div className="relative h-3 w-full overflow-hidden rounded-full border bg-muted">
                 <motion.div
                   initial={{ width: 0 }}
                   animate={{ width: `${progress.progressPercent}%` }}
@@ -160,10 +160,10 @@ export function CommissionTracker({
           <Button
             type="button"
             variant="glass"
-            size="sm"
+            size="lg"
             onClick={onRefresh}
             disabled={isRefreshing}
-            className="w-full text-slate-900 dark:text-white"
+            className="h-12 w-full rounded-xl text-base font-semibold shadow-md active:scale-95 transition-all gap-2"
           >
             {isRefreshing ? (
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -201,9 +201,9 @@ export function CommissionTracker({
         ].map((stat) => (
           <div
             key={stat.label}
-            className="rounded-2xl border border-white/15 bg-white/5 p-4 backdrop-blur-md"
+            className="rounded-2xl border bg-card p-4 shadow-sm"
           >
-            <span className="grid h-8 w-8 place-items-center rounded-xl border border-white/15 bg-white/10">
+            <span className="grid h-8 w-8 place-items-center rounded-xl border bg-muted">
               <stat.Icon className="h-4 w-4 text-cyan-300" />
             </span>
             <p className="mt-2.5 text-[10px] uppercase tracking-wide text-slate-400">
@@ -217,7 +217,7 @@ export function CommissionTracker({
       </section>
 
       {/* ── Daily chart ──────────────────────────────────────────────────── */}
-      <section className="rounded-2xl border border-white/15 bg-white/5 p-4 sm:p-6 backdrop-blur-md">
+      <section className="rounded-2xl border bg-card p-4 shadow-sm sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="flex items-center gap-2 text-sm font-semibold text-white">
             <TrendingUp className="h-4 w-4 text-cyan-300" />

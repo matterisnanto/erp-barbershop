@@ -153,7 +153,7 @@ export function LeaveRequestPanel({
     <div className="space-y-4">
       <form
         onSubmit={(event) => void handleSubmit(event)}
-        className="space-y-4 rounded-2xl border border-white/15 bg-white/5 p-4 sm:p-6 backdrop-blur-md"
+        className="space-y-4 rounded-2xl border bg-card p-4 shadow-sm sm:p-6"
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="flex items-center gap-2 text-sm font-semibold text-white">
@@ -259,7 +259,7 @@ export function LeaveRequestPanel({
           </p>
         ) : null}
 
-        <Button type="submit" size="lg" disabled={isSaving} className="w-full">
+        <Button type="submit" size="lg" disabled={isSaving} className="h-12 w-full rounded-xl text-base font-semibold shadow-md active:scale-95 transition-all gap-2">
           {requestType === "SHIFT_SWAP" ? (
             <Repeat2 className="h-4 w-4" />
           ) : (
@@ -270,7 +270,7 @@ export function LeaveRequestPanel({
       </form>
 
       {/* ── My requests ──────────────────────────────────────────────────── */}
-      <section className="space-y-3 rounded-2xl border border-white/15 bg-white/5 p-4 sm:p-6 backdrop-blur-md">
+      <section className="space-y-3 rounded-2xl border bg-card p-4 shadow-sm sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="flex items-center gap-2 text-sm font-semibold text-white">
             <CalendarPlus className="h-4 w-4 text-cyan-300" />
@@ -288,7 +288,7 @@ export function LeaveRequestPanel({
             {requests.map((request) => (
               <article
                 key={request.offlineGuid}
-                className="space-y-1.5 rounded-2xl border border-white/15 bg-white/5 p-3"
+                className="space-y-1.5 rounded-2xl border bg-card p-3 shadow-sm"
               >
                 <div className="flex flex-wrap items-center gap-1.5">
                   <Badge variant={request.requestType === "LEAVE" ? "cyan" : "glass"}>
