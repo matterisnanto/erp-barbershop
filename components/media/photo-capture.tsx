@@ -192,7 +192,7 @@ export function PhotoCapture({
         )}
       </div>
 
-      <div className="relative aspect-square w-full max-w-xs mx-auto overflow-hidden rounded-xl border border-white/20 bg-slate-950/40 dark:border-white/10 sm:aspect-[4/3]">
+      <div className="relative w-full max-w-sm mx-auto aspect-square rounded-2xl overflow-hidden shadow-sm border border-white/20 bg-slate-950/40 dark:border-white/10 sm:aspect-[4/3]">
         {capture ? (
           // eslint-disable-next-line @next/next/no-img-element -- data URL preview, not routed through the image optimiser
           <img
@@ -213,7 +213,7 @@ export function PhotoCapture({
             <span className="grid h-14 w-14 place-items-center rounded-2xl border border-white/20 bg-white/10">
               <Camera className="h-6 w-6 text-slate-300" />
             </span>
-            <p className="max-w-xs text-xs leading-relaxed text-slate-300">
+            <p className="w-full text-xs leading-relaxed text-slate-300">
               {hint}
             </p>
           </div>

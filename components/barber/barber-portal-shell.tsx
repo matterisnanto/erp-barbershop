@@ -138,7 +138,7 @@ export function BarberPortalShell({
        * `overflow-hidden` here: it would turn this into a scroll container and
        * break the sticky tab bar below.
        */}
-      <div className="relative mx-auto w-full max-w-xl rounded-[28px] border border-white/10 bg-slate-950/90 p-3 shadow-2xl sm:p-4">
+      <div className="relative mx-auto w-full rounded-[28px] border border-white/10 bg-slate-950/90 p-3 shadow-2xl sm:p-4">
         <span
           aria-hidden
           className="pointer-events-none absolute inset-0 overflow-hidden rounded-[28px]"
@@ -147,7 +147,7 @@ export function BarberPortalShell({
           <span className="absolute -right-16 bottom-20 h-56 w-56 rounded-full bg-violet-500/20 blur-3xl" />
         </span>
 
-        <div className="relative z-10 mx-auto w-full max-w-md space-y-4 overflow-x-hidden">
+        <div className="relative z-10 mx-auto w-full space-y-4 pb-24">
           {/* ── Identity ─────────────────────────────────────────────────── */}
           <header className="relative overflow-hidden rounded-2xl border border-white/15 bg-white/5 p-4 sm:p-6 shadow-xl backdrop-blur-xl">
             <div className="relative z-10 flex items-center gap-4">

@@ -94,7 +94,7 @@ export default async function BarberPortalPage() {
   ]);
 
   return (
-    <div className="w-full max-w-md mx-auto px-4 overflow-x-hidden space-y-4">
+    <div className="w-full min-h-screen px-4 py-4 sm:px-6 flex flex-col gap-4 pb-28">
       <BarberPortalShell
         barberId={barberId}
         barberName={barberName}

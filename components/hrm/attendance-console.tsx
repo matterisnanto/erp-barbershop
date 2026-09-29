@@ -310,7 +310,7 @@ export function AttendanceConsole({
   const canSubmit = Boolean(reading && check && selfie) && !isSubmitting;
 
   return (
-    <div className="w-full overflow-x-hidden space-y-4">
+    <div className="w-full space-y-4">
       {hideSyncBar ? null : (
         <HrmSyncBar
           isOnline={isOnline}
