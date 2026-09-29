@@ -141,19 +141,100 @@ export const WEEKLY_REVENUE: WeeklyRevenue[] = [
   { week: "2026-W37", label: "17 Sep", revenue: 114_200_000 },
 ];
 
-/* ─── Branch Revenue Comparison ─────────────────────────────────────── */
+/* ─── Branch Leaderboard Details ─────────────────────────────────────── */
 
-export interface BranchRevenue {
+export interface BranchLeaderboardDetail {
+  rank: number;
+  badge: string;
   branch: string;
   shortName: string;
+  status: "BUKA" | "TUTUP";
   revenue: number;
+  targetAchievement: number;
+  profitMargin: number;
   transactions: number;
+  barbersOnDuty: number;
+  rating: number;
   aov: number;
 }
 
-export const BRANCH_REVENUES: BranchRevenue[] = [
-  { branch: "BarberX Flagship Sudirman", shortName: "Sudirman", revenue: 156_400_000, transactions: 1_620, aov: 96_543 },
-  { branch: "BarberX Kemang Village", shortName: "Kemang", revenue: 132_800_000, transactions: 1_376, aov: 96_512 },
-  { branch: "BarberX Dago Heritage", shortName: "Dago", revenue: 118_200_000, transactions: 1_225, aov: 96_490 },
-  { branch: "BarberX Seminyak Sunset", shortName: "Seminyak", revenue: 75_500_000, transactions: 783, aov: 96_424 },
+export const BRANCH_LEADERBOARD_DETAILS: BranchLeaderboardDetail[] = [
+  {
+    rank: 1,
+    badge: "#1 Top Revenue",
+    branch: "BarberX Flagship Sudirman",
+    shortName: "Sudirman",
+    status: "BUKA",
+    revenue: 156_400_000,
+    targetAchievement: 104.2,
+    profitMargin: 41.5,
+    transactions: 1620,
+    barbersOnDuty: 6,
+    rating: 4.9,
+    aov: 96_543,
+  },
+  {
+    rank: 2,
+    badge: "#2 Top Profit",
+    branch: "BarberX Kemang Village",
+    shortName: "Kemang",
+    status: "BUKA",
+    revenue: 132_800_000,
+    targetAchievement: 98.5,
+    profitMargin: 38.2,
+    transactions: 1376,
+    barbersOnDuty: 5,
+    rating: 4.8,
+    aov: 96_512,
+  },
+  {
+    rank: 3,
+    badge: "#3 High Growth",
+    branch: "BarberX Dago Heritage",
+    shortName: "Dago",
+    status: "BUKA",
+    revenue: 118_200_000,
+    targetAchievement: 102.0,
+    profitMargin: 36.8,
+    transactions: 1225,
+    barbersOnDuty: 4,
+    rating: 4.9,
+    aov: 96_490,
+  },
+  {
+    rank: 4,
+    badge: "#4 Rising Star",
+    branch: "BarberX Seminyak Sunset",
+    shortName: "Seminyak",
+    status: "BUKA",
+    revenue: 75_500_000,
+    targetAchievement: 92.4,
+    profitMargin: 33.1,
+    transactions: 783,
+    barbersOnDuty: 3,
+    rating: 4.7,
+    aov: 96_424,
+  },
+];
+export const BRANCH_REVENUES = BRANCH_LEADERBOARD_DETAILS.map((b) => ({
+  branch: b.branch,
+  shortName: b.shortName,
+  revenue: b.revenue,
+  transactions: b.transactions,
+  aov: b.aov,
+}));
+
+/* ─── Category & Branch Distribution ───────────────────────────────── */
+
+export const CATEGORY_CONTRIBUTION = [
+  { name: "Haircut & Styling", value: 58, color: "#06b6d4" },
+  { name: "Grooming & Spa", value: 24, color: "#8b5cf6" },
+  { name: "Pomade & Retail", value: 18, color: "#f59e0b" },
+];
+
+export const BRANCH_CONTRIBUTION = [
+  { name: "Sudirman", value: 156400000, percent: 32.4, color: "#06b6d4" },
+  { name: "Kemang", value: 132800000, percent: 27.5, color: "#3b82f6" },
+  { name: "Dago", value: 118200000, percent: 24.5, color: "#8b5cf6" },
+  { name: "Seminyak", value: 75500000, percent: 15.6, color: "#f59e0b" },
 ];
