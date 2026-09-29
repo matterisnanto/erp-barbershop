@@ -3,21 +3,16 @@
 import { useCallback, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
-  CalendarClock,
-  Camera,
-  Crown,
-  Home,
   Info,
-  Scissors,
   Smartphone,
   Sparkles,
 } from "lucide-react";
-import type { LucideIcon } from "lucide-react";
 
 import {
   fetchBarberMonthAction,
   fetchCommissionTiersAction,
 } from "@/app/(dashboard)/hrm/actions";
+import { BarberBottomNav, type PortalTabId } from "@/components/barber/barber-bottom-nav";
 import { BarberDashboard } from "@/components/barber/barber-dashboard";
 import { CommissionTracker } from "@/components/barber/commission-tracker";
 import { HaircutNotesPanel } from "@/components/barber/haircut-notes-panel";
@@ -30,23 +25,6 @@ import { useHrmSync, useLocalBarberMonth } from "@/lib/hrm/hooks";
 import type { BarberMonthlySummary, CommissionTier } from "@/lib/hrm/types";
 import { usePendingCount } from "@/lib/pos/hooks";
 import type { DataSource } from "@/lib/types/workspace";
-import { cn } from "@/lib/utils";
-
-type PortalTabId = "home" | "commission" | "notes" | "attendance" | "leave";
-
-interface PortalTab {
-  id: PortalTabId;
-  label: string;
-  icon: LucideIcon;
-}
-
-const TABS: PortalTab[] = [
-  { id: "home", label: "Beranda", icon: Home },
-  { id: "commission", label: "Komisi", icon: Crown },
-  { id: "notes", label: "Catatan", icon: Scissors },
-  { id: "attendance", label: "Absensi", icon: Camera },
-  { id: "leave", label: "Cuti", icon: CalendarClock },
-];
 
 interface BarberPortalShellProps {
   barberId: string;
@@ -273,41 +251,7 @@ export function BarberPortalShell({
           </AnimatePresence>
 
           {/* ── Bottom tab bar ───────────────────────────────────────────── */}
-          <nav
-            aria-label="Navigasi portal barber"
-            className="sticky bottom-3 z-20 rounded-2xl border border-white/15 bg-black/60 p-1.5 shadow-xl backdrop-blur-xl"
-          >
-            <div className="grid grid-cols-5 gap-1">
-              {TABS.map((tab) => {
-                const Icon = tab.icon;
-                const isActive = tab.id === activeTab;
-
-                return (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    onClick={() => setActiveTab(tab.id)}
-                    aria-current={isActive ? "page" : undefined}
-                    className={cn(
-                      "flex min-h-[44px] flex-col items-center justify-center gap-1 rounded-xl px-1.5 py-2 text-[10px] font-semibold transition-all duration-200 active:scale-95",
-                      isActive
-                        ? "border border-white/20 bg-white/15 text-white shadow-md"
-                        : "border border-transparent text-slate-400 hover:bg-white/10 hover:text-slate-200",
-                    )}
-                  >
-                    <Icon
-                      className={cn(
-                        "h-5 w-5",
-                        isActive && "text-cyan-300",
-                      )}
-                      strokeWidth={1.9}
-                    />
-                    {tab.label}
-                  </button>
-                );
-              })}
-            </div>
-          </nav>
+          <BarberBottomNav activeTab={activeTab} onTabChange={setActiveTab} />
         </div>
       </div>
     </div>
