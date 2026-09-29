@@ -192,7 +192,7 @@ export function PhotoCapture({
         )}
       </div>
 
-      <div className="relative w-full max-w-sm mx-auto aspect-square rounded-2xl overflow-hidden shadow-sm border border-white/20 bg-slate-950/40 dark:border-white/10 sm:aspect-[4/3]">
+      <div className="relative w-full max-w-[280px] sm:max-w-xs mx-auto aspect-square rounded-2xl overflow-hidden border-2 border-primary/20 bg-black shadow-inner sm:aspect-[4/3]">
         {capture ? (
           // eslint-disable-next-line @next/next/no-img-element -- data URL preview, not routed through the image optimiser
           <img
@@ -241,7 +241,7 @@ export function PhotoCapture({
         </p>
       ) : null}
 
-      <div className="flex flex-wrap gap-2">
+      <div className="w-full max-w-[280px] sm:max-w-xs mx-auto mt-2 flex flex-wrap gap-2">
         {capture ? (
           <>
             <Button

@@ -95,7 +95,7 @@ export function ShiftSummary({ shift, events }: ShiftSummaryProps) {
   const overrides = events.filter((event) => event.status === "OUT_OF_RANGE");
 
   return (
-    <section className="glass-card space-y-4 p-4 sm:p-6">
+    <section className="w-full rounded-2xl border bg-card p-4 shadow-sm space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-white">
           <Clock3 className="h-4 w-4 text-cyan-600 dark:text-cyan-300" />
@@ -112,7 +112,7 @@ export function ShiftSummary({ shift, events }: ShiftSummaryProps) {
         </div>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <EventRow label="Clock-In" event={shift.clockIn} Icon={LogIn} />
         <EventRow label="Clock-Out" event={shift.clockOut} Icon={LogOut} />
       </div>

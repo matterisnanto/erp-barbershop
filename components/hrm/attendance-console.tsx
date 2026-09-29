@@ -325,7 +325,7 @@ export function AttendanceConsole({
       {flash && FlashIcon ? (
         <div
           className={cn(
-            "glass-card flex items-start gap-3 border p-3 text-sm",
+            "w-full flex items-start gap-3 rounded-2xl border p-3 text-sm",
             FLASH_STYLES[flash.tone],
           )}
         >
@@ -342,7 +342,7 @@ export function AttendanceConsole({
         </div>
       ) : null}
 
-      <div className="grid gap-4 xl:grid-cols-[1.1fr_1fr]">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="space-y-4">
           <GeofenceCard
             branchName={branchName}
@@ -356,7 +356,7 @@ export function AttendanceConsole({
             onRefresh={() => void locate()}
           />
 
-          <div className="glass-card p-4 sm:p-6">
+          <div className="w-full rounded-2xl border bg-card p-4 shadow-sm space-y-3">
             <PhotoCapture
               capture={selfie}
               onCapture={setSelfie}
@@ -369,8 +369,8 @@ export function AttendanceConsole({
         <div className="space-y-4">
           <ShiftSummary shift={shift} events={events} />
 
-          <section className="glass-card space-y-4 p-4 sm:p-6">
-            <div className="flex flex-wrap items-center justify-between gap-2">
+          <section className="w-full rounded-2xl border bg-card p-4 shadow-sm space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
               <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-white">
                 <Fingerprint className="h-4 w-4 text-cyan-600 dark:text-cyan-300" />
                 Absensi Berikutnya
@@ -429,7 +429,7 @@ export function AttendanceConsole({
               size="lg"
               onClick={() => void handleClock()}
               disabled={!canSubmit}
-              className="w-full"
+              className="w-full h-12 rounded-xl text-base font-semibold shadow-md active:scale-95 transition-all gap-2"
             >
               {isSubmitting ? (
                 <Loader2 className="h-4 w-4 animate-spin" />

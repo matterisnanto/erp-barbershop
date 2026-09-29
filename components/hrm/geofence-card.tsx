@@ -87,8 +87,8 @@ export function GeofenceCard({
   const markerY = 50 + markerRadiusPercent * Math.sin(markerAngle);
 
   return (
-    <section className="glass-card space-y-4 p-4 sm:p-6">
-      <div className="flex flex-wrap items-start justify-between gap-3">
+    <section className="w-full rounded-2xl border bg-card p-4 shadow-sm space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
         <div className="min-w-0 space-y-1">
           <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-white">
             <MapPin className="h-4 w-4 text-cyan-600 dark:text-cyan-300" />
@@ -105,7 +105,7 @@ export function GeofenceCard({
         </Badge>
       </div>
 
-      <div className="grid gap-5 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] sm:items-center">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:items-center">
         {/* Radar */}
         <div className="relative mx-auto aspect-square w-full max-w-[15rem]">
           <div className="absolute inset-0 rounded-full border border-white/20 bg-white/5 dark:border-white/10" />
