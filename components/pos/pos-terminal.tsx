@@ -7,6 +7,8 @@ import { CartPanel } from "@/components/pos/cart-panel";
 import { CashReconciliationDialog } from "@/components/pos/cash-reconciliation-dialog";
 import { CheckoutDialog } from "@/components/pos/checkout-dialog";
 import { ManagerPinDialog } from "@/components/pos/manager-pin-dialog";
+import { MobileCartBar } from "@/components/pos/mobile-cart-bar";
+import { MobileCartSheet } from "@/components/pos/mobile-cart-sheet";
 import { ProductGrid } from "@/components/pos/product-grid";
 import { ReceiptDialog } from "@/components/pos/receipt-dialog";
 import { SupervisorPinModal } from "@/components/ui/supervisor-pin-modal";
@@ -121,6 +123,7 @@ export function PosTerminal({
     null,
   );
   const [flash, setFlash] = useState<string | null>(null);
+  const [mobileCartOpen, setMobileCartOpen] = useState(false);
 
   // Supervisor PIN modal for critical actions when role doesn't have direct permission
   const [supervisorPinOpen, setSupervisorPinOpen] = useState(false);
@@ -325,9 +328,74 @@ export function PosTerminal({
     void syncNow(false);
   }
 
+  /* Void / Refund handlers extracted to avoid duplication */
+  const handleVoid = (t: LocalTransaction) => {
+    if (canVoid) {
+      setVoidRefundTarget({ transaction: t, action: "VOID" });
+    } else {
+      requestSupervisorAuth("pos_void", "Void Transaksi", () =>
+        setVoidRefundTarget({ transaction: t, action: "VOID" }));
+    }
+  };
+
+  const handleRefund = (t: LocalTransaction) => {
+    if (canRefund) {
+      setVoidRefundTarget({ transaction: t, action: "REFUND" });
+    } else {
+      requestSupervisorAuth("pos_refund", "Refund Transaksi", () =>
+        setVoidRefundTarget({ transaction: t, action: "REFUND" }));
+    }
+  };
+
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="flex min-h-[100dvh] flex-col gap-2.5 p-2.5 sm:gap-3 sm:p-4 lg:p-5">
+
+      {/* ── Flash Message ─────────────────────────────────────────────── */}
+      {flash ? (
+        <div className="glass-card flex items-center justify-between gap-2 rounded-xl border-cyan-400/30 p-2.5 text-xs sm:p-3 sm:text-sm">
+          <span className="flex items-center gap-1.5 text-slate-800 dark:text-slate-100">
+            <AlertTriangle className="h-3.5 w-3.5 text-cyan-600 dark:text-cyan-300" />
+            {flash}
+          </span>
+          <Button type="button" variant="ghost" size="sm" onClick={() => setFlash(null)}>
+            Tutup
+          </Button>
+        </div>
+      ) : null}
+
+      {/* ═══ MOBILE HEADER (below sm) ═══════════════════════════════════ */}
+      <div className="flex flex-wrap items-center gap-1.5 sm:hidden">
+        <Badge variant="cyan" className="text-[10px]">
+          <Sparkles className="h-2.5 w-2.5" />
+          Fast Cashier
+        </Badge>
+        <Badge variant="glass" className="text-[10px]">
+          {dayTransactions.length} txn
+        </Badge>
+        <Badge variant="glass" className="text-[10px]">
+          {formatRupiah(Math.max(0, expectedSalesCash))}
+        </Badge>
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          className="ml-auto h-8 text-[10px] text-slate-700 dark:text-slate-300"
+          onClick={() => {
+            if (canCashDrawer) {
+              setReconciliationOpen(true);
+            } else {
+              requestSupervisorAuth("pos_cash_drawer", "Rekonsiliasi Kas Harian", () => setReconciliationOpen(true));
+            }
+          }}
+        >
+          <Scale className="h-3 w-3" />
+          Rekonsiliasi
+          {!canCashDrawer && <ShieldAlert className="h-3 w-3 text-amber-500" />}
+        </Button>
+      </div>
+
+      {/* ═══ DESKTOP HEADER (sm+) ══════════════════════════════════════ */}
+      <div className="hidden flex-wrap items-center justify-between gap-3 sm:flex">
         <div className="flex flex-wrap items-center gap-2">
           <Badge variant="cyan">
             <Sparkles className="h-3 w-3" />
@@ -340,10 +408,10 @@ export function PosTerminal({
             Kas tunai {formatRupiah(Math.max(0, expectedSalesCash))}
           </Badge>
         </div>
-
         <Button
           type="button"
           variant="glass"
+          className="text-slate-900 dark:text-white"
           onClick={() => {
             if (canCashDrawer) {
               setReconciliationOpen(true);
@@ -351,7 +419,6 @@ export function PosTerminal({
               requestSupervisorAuth("pos_cash_drawer", "Rekonsiliasi Kas Harian", () => setReconciliationOpen(true));
             }
           }}
-          className="text-slate-900 dark:text-white"
           title={canCashDrawer ? undefined : "Membutuhkan otorisasi supervisor"}
         >
           <Scale className="h-4 w-4" />
@@ -360,19 +427,42 @@ export function PosTerminal({
         </Button>
       </div>
 
-      {flash ? (
-        <div className="glass-card flex items-center justify-between gap-3 border-cyan-400/30 p-3 text-sm">
-          <span className="flex items-center gap-2 text-slate-800 dark:text-slate-100">
-            <AlertTriangle className="h-4 w-4 text-cyan-600 dark:text-cyan-300" />
-            {flash}
-          </span>
-          <Button type="button" variant="ghost" size="sm" onClick={() => setFlash(null)}>
-            Tutup
-          </Button>
-        </div>
-      ) : null}
+      {/* ═══ MOBILE CONTENT (below sm) ═════════════════════════════════ */}
+      <div className="flex flex-1 flex-col gap-2.5 sm:hidden">
+        <SyncStatusBar
+          isOnline={isOnline}
+          pendingCount={pendingCount}
+          isSyncing={isSyncing}
+          catalogSize={catalogSize}
+          lastMessage={lastMessage}
+          mode={mode}
+          onSyncNow={() => void syncNow(false)}
+        />
+        <ProductGrid
+          products={sellableProducts}
+          categories={categories}
+          activeCategory={activeCategory}
+          onCategoryChange={setActiveCategory}
+          search={search}
+          onSearchChange={setSearch}
+          onAdd={addProduct}
+        />
+        <TransactionHistory
+          transactions={dayTransactions}
+          canVoidOnline={mode === "supabase"}
+          isOnline={isOnline}
+          canVoid={canVoid}
+          canRefund={canRefund}
+          onVoid={handleVoid}
+          onRefund={handleRefund}
+          onReprint={handleReprint}
+        />
+        <div className="h-20" />
+      </div>
 
-      <div className="grid gap-4 xl:grid-cols-[1.6fr_1fr]">
+      {/* ═══ DESKTOP CONTENT (sm+) ═════════════════════════════════════ */}
+      <div className="hidden flex-1 flex-col gap-3 sm:flex">
+        <div className="grid flex-1 gap-4 xl:grid-cols-[1.6fr_1fr]">
         <div className="space-y-4">
           <SyncStatusBar
             isOnline={isOnline}
@@ -400,22 +490,8 @@ export function PosTerminal({
             isOnline={isOnline}
             canVoid={canVoid}
             canRefund={canRefund}
-            onVoid={(transaction) => {
-              if (canVoid) {
-                setVoidRefundTarget({ transaction, action: "VOID" });
-              } else {
-                requestSupervisorAuth("pos_void", "Void Transaksi", () =>
-                  setVoidRefundTarget({ transaction, action: "VOID" }));
-              }
-            }}
-            onRefund={(transaction) => {
-              if (canRefund) {
-                setVoidRefundTarget({ transaction, action: "REFUND" });
-              } else {
-                requestSupervisorAuth("pos_refund", "Refund Transaksi", () =>
-                  setVoidRefundTarget({ transaction, action: "REFUND" }));
-              }
-            }}
+            onVoid={handleVoid}
+            onRefund={handleRefund}
             onReprint={handleReprint}
           />
         </div>
@@ -444,7 +520,31 @@ export function PosTerminal({
           onCheckout={() => setCheckoutOpen(true)}
           isTaxRate={PB1_TAX_RATE}
         />
+        </div>
       </div>
+
+      {/* ═══ MOBILE CART BAR & SHEET ═══════════════════════════════════ */}
+      <MobileCartBar totals={totals} onTap={() => setMobileCartOpen(true)} />
+
+      <MobileCartSheet
+        open={mobileCartOpen}
+        onOpenChange={setMobileCartOpen}
+        lines={lines}
+        totals={totals}
+        barbers={barbers}
+        defaultBarberId={defaultBarberId}
+        onDefaultBarberChange={setDefaultBarberId}
+        onLineBarberChange={assignLineBarber}
+        onIncrement={(lineId) => updateQuantity(lineId, 1)}
+        onDecrement={(lineId) => updateQuantity(lineId, -1)}
+        onRemove={removeLine}
+        manualDiscountPercent={manualDiscountPercent}
+        onManualDiscountChange={handleManualDiscountChange}
+        discountAuthorizationName={discountAuthorization?.managerName ?? null}
+        onRequestManualDiscount={() => setDiscountDialogOpen(true)}
+        onClear={resetSale}
+        onCheckout={() => setCheckoutOpen(true)}
+      />
 
       <CheckoutDialog
         open={checkoutOpen}

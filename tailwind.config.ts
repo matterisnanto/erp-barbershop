@@ -16,6 +16,9 @@ const config: Config = {
       },
     },
     extend: {
+      screens: {
+        xs: "360px",
+      },
       fontFamily: {
         sans: [
           "-apple-system",

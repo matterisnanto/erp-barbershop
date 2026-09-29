@@ -33,7 +33,7 @@ export function SyncStatusBar({
   onSyncNow,
 }: SyncStatusBarProps) {
   return (
-    <div className="glass-card flex flex-wrap items-center gap-3 p-4">
+    <div className="glass-card flex flex-wrap items-center gap-2.5 p-2.5 sm:gap-3 sm:p-4">
       <span
         className={
           isOnline
@@ -50,7 +50,7 @@ export function SyncStatusBar({
 
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
-          <p className="text-sm font-semibold text-slate-900 dark:text-white">
+          <p className="text-xs font-semibold text-slate-900 dark:text-white sm:text-sm">
             {isOnline ? "Terhubung" : "Mode Offline"}
           </p>
           <Badge variant={mode === "supabase" ? "success" : "warning"}>

@@ -99,12 +99,12 @@ export function ProductGrid({
         </div>
       </div>
 
-      <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
+      <div className="flex gap-1.5 overflow-x-auto pb-2 no-scrollbar">
         <button
           type="button"
           onClick={() => onCategoryChange("ALL")}
           className={cn(
-            "shrink-0 rounded-xl border px-4 py-2 text-sm font-medium transition-all duration-200",
+            "shrink-0 rounded-full border px-3 py-1.5 text-[11px] font-medium transition-all duration-200 sm:rounded-xl sm:px-4 sm:py-2 sm:text-sm",
             activeCategory === "ALL"
               ? "border-cyan-400/60 bg-cyan-400/20 text-slate-900 dark:text-white"
               : "border-white/20 bg-white/10 text-slate-700 hover:bg-white/25 dark:border-white/10 dark:text-slate-200",
@@ -118,7 +118,7 @@ export function ProductGrid({
             type="button"
             onClick={() => onCategoryChange(category.id)}
             className={cn(
-              "shrink-0 rounded-xl border px-4 py-2 text-sm font-medium transition-all duration-200",
+              "shrink-0 rounded-full border px-3 py-1.5 text-[11px] font-medium transition-all duration-200 sm:rounded-xl sm:px-4 sm:py-2 sm:text-sm",
               activeCategory === category.id
                 ? "border-cyan-400/60 bg-cyan-400/20 text-slate-900 dark:text-white"
                 : "border-white/20 bg-white/10 text-slate-700 hover:bg-white/25 dark:border-white/10 dark:text-slate-200",
@@ -137,7 +137,7 @@ export function ProductGrid({
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 sm:gap-3">
+        <div className="grid grid-cols-2 gap-2 xs:grid-cols-3 sm:grid-cols-3 sm:gap-3 lg:grid-cols-4 xl:grid-cols-5">
           {filtered.map((product) => {
             const isLowStock =
               product.stockQty !== null && product.stockQty <= lowStockThreshold;
@@ -150,12 +150,12 @@ export function ProductGrid({
                 onClick={() => onAdd(product)}
                 disabled={isOutOfStock}
                 className={cn(
-                  "glass-card group flex h-full flex-col gap-2 p-3.5 text-left transition-all duration-200 hover:-translate-y-0.5 hover:bg-white/20 dark:hover:bg-white/5",
+                  "glass-card group flex h-full flex-col gap-1.5 p-2.5 text-left transition-all duration-200 hover:-translate-y-0.5 hover:bg-white/20 dark:hover:bg-white/5 sm:gap-2 sm:p-3.5",
                   isOutOfStock && "cursor-not-allowed opacity-50",
                 )}
               >
                 <div className="flex items-start justify-between gap-2">
-                  <span className="text-sm font-semibold leading-snug text-slate-900 dark:text-white">
+                  <span className="text-xs font-semibold leading-snug text-slate-900 dark:text-white sm:text-sm">
                     {product.name}
                   </span>
                   <Badge variant="glass" className="shrink-0 px-1.5 py-0 text-[10px]">
@@ -168,7 +168,7 @@ export function ProductGrid({
                 </p>
 
                 <div className="mt-auto flex items-end justify-between gap-2 pt-1">
-                  <span className="text-base font-semibold tracking-tight text-slate-900 dark:text-white">
+                  <span className="text-sm font-semibold tracking-tight text-slate-900 dark:text-white sm:text-base">
                     {product.type === "CONSUMABLE" && product.retailPrice === 0
                       ? "Internal"
                       : formatRupiah(product.retailPrice)}

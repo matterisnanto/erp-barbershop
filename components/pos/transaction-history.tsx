@@ -53,7 +53,7 @@ export function TransactionHistory({
   const actionsDisabled = canVoidOnline && !isOnline;
 
   return (
-    <section className="glass-card space-y-3 p-4">
+    <section className="glass-card space-y-2.5 p-2.5 sm:space-y-3 sm:p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-white">
           <Receipt className="h-4 w-4 text-cyan-600 dark:text-cyan-300" />
@@ -76,7 +76,7 @@ export function TransactionHistory({
           {transactions.map((transaction) => (
             <div
               key={transaction.offlineGuid}
-              className="flex flex-wrap items-center gap-3 rounded-2xl border border-white/15 bg-white/5 p-3 dark:border-white/10"
+              className="flex flex-wrap items-center gap-2 rounded-xl border border-white/15 bg-white/5 p-2.5 dark:border-white/10 sm:gap-3 sm:rounded-2xl sm:p-3"
             >
               <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-white/20 bg-white/10 text-[10px] font-semibold text-slate-700 dark:text-slate-200">
                 {formatTime(transaction.createdAt)}
