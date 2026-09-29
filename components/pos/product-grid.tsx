@@ -1,9 +1,8 @@
 "use client";
 
 import { useMemo } from "react";
-import { Clock, Package, Percent, ScanLine, Search, ShoppingBag } from "lucide-react";
+import { Clock, Package, Plus, ScanLine, Scissors, Search, ShoppingBag } from "lucide-react";
 
-import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import type { PosCategory, PosProduct } from "@/lib/pos/types";
 import { cn, formatRupiah } from "@/lib/utils";
@@ -137,7 +136,7 @@ export function ProductGrid({
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-2 gap-2 xs:grid-cols-3 sm:grid-cols-3 sm:gap-3 lg:grid-cols-4 xl:grid-cols-5">
+        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 sm:gap-4">
           {filtered.map((product) => {
             const isLowStock =
               product.stockQty !== null && product.stockQty <= lowStockThreshold;
@@ -150,36 +149,51 @@ export function ProductGrid({
                 onClick={() => onAdd(product)}
                 disabled={isOutOfStock}
                 className={cn(
-                  "glass-card group flex h-full flex-col gap-1.5 p-2.5 text-left transition-all duration-200 hover:-translate-y-0.5 hover:bg-white/20 dark:hover:bg-white/5 sm:gap-2 sm:p-3.5",
+                  "w-full h-full p-2.5 sm:p-3 rounded-xl border bg-card flex flex-col justify-between space-y-2 hover:border-primary transition-all group",
                   isOutOfStock && "cursor-not-allowed opacity-50",
                 )}
               >
-                <div className="flex items-start justify-between gap-2">
-                  <span className="text-xs font-semibold leading-snug text-slate-900 dark:text-white sm:text-sm">
-                    {product.name}
-                  </span>
-                  <Badge variant="glass" className="shrink-0 px-1.5 py-0 text-[10px]">
-                    {TYPE_LABEL[product.type]}
-                  </Badge>
+                {/* Visual / Icon Area */}
+                <div className="w-full aspect-square max-h-24 sm:max-h-32 rounded-lg overflow-hidden bg-muted flex items-center justify-center">
+                  {product.type === "SERVICE" ? (
+                    <Scissors className="h-8 w-8 text-cyan-500/70" />
+                  ) : product.type === "RETAIL" ? (
+                    <ShoppingBag className="h-8 w-8 text-emerald-500/70" />
+                  ) : (
+                    <Package className="h-8 w-8 text-amber-500/70" />
+                  )}
                 </div>
 
-                <p className="text-[11px] uppercase tracking-wide text-slate-500 dark:text-slate-400">
-                  {product.sku} · {product.categoryName}
-                </p>
+                {/* Title */}
+                <span className="text-xs sm:text-sm font-semibold line-clamp-2 min-h-[2.25rem] leading-snug text-slate-900 dark:text-white">
+                  {product.name}
+                </span>
 
-                <div className="mt-auto flex items-end justify-between gap-2 pt-1">
-                  <span className="text-sm font-semibold tracking-tight text-slate-900 dark:text-white sm:text-base">
-                    {product.type === "CONSUMABLE" && product.retailPrice === 0
-                      ? "Internal"
-                      : formatRupiah(product.retailPrice)}
+                {/* Badges */}
+                <div className="flex flex-wrap gap-1">
+                  <span className="text-[10px] px-1.5 py-0.5 rounded-md font-medium bg-secondary text-secondary-foreground truncate max-w-full">
+                    {product.categoryName}
                   </span>
-                  <span className="flex flex-col items-end gap-1 text-[10px] text-slate-600 dark:text-slate-400">
-                    <span className="flex items-center gap-1">
-                      <Percent className="h-3 w-3" />
-                      komisi {product.commissionRate}%
+                  <span className="text-[10px] px-1.5 py-0.5 rounded-md font-medium bg-secondary text-secondary-foreground truncate max-w-full">
+                    {TYPE_LABEL[product.type]}
+                  </span>
+                </div>
+
+                {/* Price & Add */}
+                <div className="pt-1 border-t border-border/50">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs sm:text-sm font-bold text-primary">
+                      {product.type === "CONSUMABLE" && product.retailPrice === 0
+                        ? "Internal"
+                        : formatRupiah(product.retailPrice)}
                     </span>
+                    <span className="grid h-6 w-6 place-items-center rounded-lg bg-primary/10 text-primary opacity-0 transition-opacity group-hover:opacity-100">
+                      <Plus className="h-3.5 w-3.5" />
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2 text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">
                     {product.durationMinutes > 0 ? (
-                      <span className="flex items-center gap-1">
+                      <span className="flex items-center gap-0.5">
                         <Clock className="h-3 w-3" />
                         {product.durationMinutes} mnt
                       </span>
@@ -187,7 +201,7 @@ export function ProductGrid({
                     {product.stockQty !== null ? (
                       <span
                         className={cn(
-                          "flex items-center gap-1",
+                          "flex items-center gap-0.5",
                           isLowStock && "font-semibold text-amber-600 dark:text-amber-300",
                         )}
                       >
@@ -195,7 +209,7 @@ export function ProductGrid({
                         stok {product.stockQty}
                       </span>
                     ) : null}
-                  </span>
+                  </div>
                 </div>
               </button>
             );
