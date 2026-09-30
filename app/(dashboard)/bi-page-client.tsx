@@ -172,8 +172,8 @@ export default function BiPageClient() {
 
       {/* ── 3. Revenue Chart + Peak Hours Heatmap ──────────────────── */}
       <div className="grid gap-4 lg:grid-cols-3">
-        <motion.div variants={itemUp} className="lg:col-span-2">
-          <Card className="glass-card h-full">
+        <motion.div variants={itemUp} className="lg:col-span-2 min-w-0">
+          <Card className="glass-card h-full overflow-hidden">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
               <CardTitle className="flex items-center gap-2 text-sm sm:text-base">
                 <TrendingUp className="h-4 w-4 text-cyan-500" />
@@ -190,7 +190,7 @@ export default function BiPageClient() {
             </CardHeader>
             <CardContent>
               <div className="w-full overflow-x-auto no-scrollbar pb-2">
-                <div className="h-[220px] sm:h-[280px] min-w-[300px]">
+                <div className="h-[200px] sm:h-[280px] min-w-[260px]">
                   {tm === "daily" ? (
                     <ResponsiveContainer width="100%" height="100%">
                       <AreaChart data={DAILY_REVENUE} margin={{ top: 5, right: 10, left: -10, bottom: 0 }}>
@@ -201,20 +201,20 @@ export default function BiPageClient() {
                           </linearGradient>
                         </defs>
                         <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" />
-                        <XAxis dataKey="label" tick={{ fontSize: 11, fill: "#94a3b8" }} axisLine={false} tickLine={false} />
-                        <YAxis tickFormatter={fmtShort} tick={{ fontSize: 11, fill: "#94a3b8" }} axisLine={false} tickLine={false} />
+                        <XAxis dataKey="label" tick={{ fontSize: 10, fill: "#94a3b8" }} axisLine={false} tickLine={false} interval={0} />
+                        <YAxis tickFormatter={fmtShort} tick={{ fontSize: 10, fill: "#94a3b8" }} axisLine={false} tickLine={false} width={42} />
                         <Tooltip content={<GT />} />
-                        <Area type="monotone" dataKey="revenue" stroke="#06b6d4" strokeWidth={2.5} fill="url(#gradRev)" dot={false} activeDot={{ r: 5, strokeWidth: 2, stroke: "#06b6d4", fill: "#fff" }} />
+                        <Area type="monotone" dataKey="revenue" stroke="#06b6d4" strokeWidth={2} fill="url(#gradRev)" dot={false} activeDot={{ r: 4, strokeWidth: 2, stroke: "#06b6d4", fill: "#fff" }} />
                       </AreaChart>
                     </ResponsiveContainer>
                   ) : (
                     <ResponsiveContainer width="100%" height="100%">
                       <BarChart data={WEEKLY_REVENUE} margin={{ top: 5, right: 10, left: -10, bottom: 0 }}>
                         <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" />
-                        <XAxis dataKey="label" tick={{ fontSize: 11, fill: "#94a3b8" }} axisLine={false} tickLine={false} />
-                        <YAxis tickFormatter={fmtShort} tick={{ fontSize: 11, fill: "#94a3b8" }} axisLine={false} tickLine={false} />
+                        <XAxis dataKey="label" tick={{ fontSize: 10, fill: "#94a3b8" }} axisLine={false} tickLine={false} interval={0} />
+                        <YAxis tickFormatter={fmtShort} tick={{ fontSize: 10, fill: "#94a3b8" }} axisLine={false} tickLine={false} width={42} />
                         <Tooltip content={<GT />} />
-                        <Bar dataKey="revenue" radius={[6, 6, 0, 0]} maxBarSize={48}>
+                        <Bar dataKey="revenue" radius={[6, 6, 0, 0]} maxBarSize={40}>
                           {WEEKLY_REVENUE.map((e, i) => (
                             <Cell key={e.week} fill={i === WEEKLY_REVENUE.length - 1 ? "#06b6d4" : "rgba(6,182,212,0.35)"} />
                           ))}
@@ -227,7 +227,7 @@ export default function BiPageClient() {
             </CardContent>
           </Card>
         </motion.div>
-        <motion.div variants={itemUp}>
+        <motion.div variants={itemUp} className="min-w-0">
           <PeakHoursHeatmap />
         </motion.div>
       </div>
@@ -235,7 +235,7 @@ export default function BiPageClient() {
 
       {/* ── 4. Sales Proportion (Layanan vs Produk Retail) ────────── */}
       <motion.div variants={itemUp}>
-        <Card className="glass-card">
+        <Card className="glass-card overflow-hidden">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
             <CardTitle className="flex items-center gap-2 text-sm sm:text-base">
               <ShoppingBag className="h-4 w-4 text-violet-500" />
