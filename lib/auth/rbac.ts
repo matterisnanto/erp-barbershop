@@ -154,6 +154,7 @@ interface RouteAccessRule {
  * treated as dashboard content and requires authentication.
  */
 export const PUBLIC_ROUTES = [
+  "/",
   "/company-profile",
   "/login",
   "/forbidden",
