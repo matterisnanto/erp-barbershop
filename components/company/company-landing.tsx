@@ -236,15 +236,15 @@ export function CompanyLanding() {
               </p>
             </motion.div>
 
-            <div className="-mx-1 flex snap-x gap-2 overflow-x-auto px-1 pb-1 no-scrollbar">
+            <div className="flex items-center gap-2 overflow-x-auto no-scrollbar w-full pb-2 px-1">
               <button
                 type="button"
                 onClick={() => setActiveCategory("ALL")}
                 className={cn(
-                  "shrink-0 snap-start rounded-xl border px-4 py-2 text-sm font-medium transition-all duration-200",
+                  "shrink-0 whitespace-nowrap min-w-max px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition-all",
                   activeCategory === "ALL"
-                    ? "border-amber-500/50 bg-amber-500/15 text-amber-400"
-                    : "border-zinc-800 bg-zinc-900/60 text-zinc-400 hover:bg-zinc-800 hover:text-zinc-200",
+                    ? "bg-amber-400 text-black font-semibold shadow-sm"
+                    : "bg-zinc-900/80 text-zinc-300 hover:text-white border border-zinc-800",
                 )}
               >
                 Semua
@@ -255,10 +255,10 @@ export function CompanyLanding() {
                   type="button"
                   onClick={() => setActiveCategory(category.id)}
                   className={cn(
-                    "shrink-0 snap-start rounded-xl border px-4 py-2 text-sm font-medium transition-all duration-200",
+                    "shrink-0 whitespace-nowrap min-w-max px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition-all",
                     activeCategory === category.id
-                      ? "border-amber-500/50 bg-amber-500/15 text-amber-400"
-                      : "border-zinc-800 bg-zinc-900/60 text-zinc-400 hover:bg-zinc-800 hover:text-zinc-200",
+                      ? "bg-amber-400 text-black font-semibold shadow-sm"
+                      : "bg-zinc-900/80 text-zinc-300 hover:text-white border border-zinc-800",
                   )}
                 >
                   {category.label}
