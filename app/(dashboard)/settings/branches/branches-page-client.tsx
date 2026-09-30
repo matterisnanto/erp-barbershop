@@ -1,226 +1,377 @@
 "use client";
 
-import { useState } from "react";
+import React, { useState } from "react";
 import { motion } from "framer-motion";
-import {
-  Plus, Pencil, Trash2, Phone, Store, CircleDot, Search,
-  Globe, Ruler, AlertTriangle,
-} from "lucide-react";
-import { Card, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
+import { Store, Plus, Search, MapPin, CheckCircle2, AlertTriangle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import {
-  Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogClose,
-} from "@/components/ui/dialog";
+import { SupervisorPinModal } from "@/components/ui/supervisor-pin-modal";
 import { cn } from "@/lib/utils";
 import { branches as seedBranches, type Branch } from "@/lib/mock-data";
 
-const stagger = { hidden: {}, show: { transition: { staggerChildren: 0.06 } } };
-const up = { hidden: { opacity: 0, y: 16 }, show: { opacity: 1, y: 0, transition: { duration: 0.4 } } };
+import { BranchKpiSummary } from "@/components/settings/branches/branch-kpi-summary";
+import { BranchMobileList } from "@/components/settings/branches/branch-mobile-list";
+import { BranchDesktopTable } from "@/components/settings/branches/branch-desktop-table";
+import { BranchFormDialog } from "@/components/settings/branches/branch-form-dialog";
+import { BranchGeofenceDialog } from "@/components/settings/branches/branch-geofence-dialog";
+import { BranchMapDialog } from "@/components/settings/branches/branch-map-dialog";
+import { BranchDeleteDialog } from "@/components/settings/branches/branch-delete-dialog";
+
+const stagger = { hidden: {}, show: { transition: { staggerChildren: 0.05 } } };
+const up = { hidden: { opacity: 0, y: 12 }, show: { opacity: 1, y: 0, transition: { duration: 0.3 } } };
 
 const EMPTY_FORM: Omit<Branch, "id"> = {
-  name: "", city: "", address: "", phone: "",
-  latitude: 0, longitude: 0, radiusMeters: 50,
-  openHours: "09.00 - 21.00 WIB", rating: 4.5, isOpen: true,
+  code: "CBG-NEW",
+  name: "",
+  city: "",
+  address: "",
+  phone: "",
+  managerName: "",
+  stationsCount: 4,
+  latitude: -6.2297,
+  longitude: 106.8083,
+  radiusMeters: 50,
+  openHours: "09.00 \u2013 21.00 WIB",
+  rating: 4.8,
+  isOpen: true,
+  isMaintenance: false,
 };
+
+type StatusFilter = "ALL" | "OPEN" | "CLOSED" | "MAINTENANCE";
 
 export function BranchesPageClient() {
   const [list, setList] = useState<Branch[]>(seedBranches);
   const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>("ALL");
+
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [geofenceDialogOpen, setGeofenceDialogOpen] = useState(false);
+  const [mapDialogOpen, setMapDialogOpen] = useState(false);
   const [editId, setEditId] = useState<string | null>(null);
+  const [selectedBranch, setSelectedBranch] = useState<Branch | null>(null);
   const [form, setForm] = useState<Omit<Branch, "id">>(EMPTY_FORM);
   const [delTarget, setDelTarget] = useState<Branch | null>(null);
+
+  const [pinModalOpen, setPinModalOpen] = useState(false);
+  const [pendingAction, setPendingAction] = useState<{
+    id: string;
+    label: string;
+    execute: () => void;
+  } | null>(null);
+
   const [toast, setToast] = useState<{ msg: string; type: "success" | "error" } | null>(null);
 
   const showToast = (msg: string, type: "success" | "error" = "success") => {
     setToast({ msg, type });
-    setTimeout(() => setToast(null), 3000);
+    setTimeout(() => setToast(null), 3500);
   };
 
-  const filtered = list.filter(b =>
-    b.name.toLowerCase().includes(search.toLowerCase()) ||
-    b.city.toLowerCase().includes(search.toLowerCase()) ||
-    b.address.toLowerCase().includes(search.toLowerCase())
-  );
+  const requestPinAuth = (actionId: string, actionLabel: string, execute: () => void) => {
+    setPendingAction({ id: actionId, label: actionLabel, execute });
+    setPinModalOpen(true);
+  };
 
-  const openAdd = () => { setEditId(null); setForm(EMPTY_FORM); setDialogOpen(true); };
-  const openEdit = (b: Branch) => {
-    setEditId(b.id);
-    setForm({ name: b.name, city: b.city, address: b.address, phone: b.phone,
-      latitude: b.latitude, longitude: b.longitude, radiusMeters: b.radiusMeters,
-      openHours: b.openHours, rating: b.rating, isOpen: b.isOpen });
+  const filtered = list.filter((b) => {
+    const query = search.toLowerCase();
+    const q =
+      b.name.toLowerCase().includes(query) ||
+      b.city.toLowerCase().includes(query) ||
+      b.address.toLowerCase().includes(query) ||
+      (b.code && b.code.toLowerCase().includes(query)) ||
+      (b.managerName && b.managerName.toLowerCase().includes(query));
+    if (!q) return false;
+    if (statusFilter === "OPEN") return b.isOpen && !b.isMaintenance;
+    if (statusFilter === "CLOSED") return !b.isOpen && !b.isMaintenance;
+    if (statusFilter === "MAINTENANCE") return b.isMaintenance;
+    return true;
+  });
+
+  const openAdd = () => {
+    setEditId(null);
+    setForm(EMPTY_FORM);
     setDialogOpen(true);
   };
 
-  const handleSave = () => {
-    if (!form.name.trim() || !form.address.trim()) { showToast("Nama & alamat wajib diisi", "error"); return; }
-    if (editId) {
-      setList(prev => prev.map(b => b.id === editId ? { ...b, ...form } : b));
-      showToast(`Cabang "${form.name}" berhasil diperbarui`);
-    } else {
-      const id = "br-" + Date.now().toString(36);
-      setList(prev => [...prev, { id, ...form }]);
-      showToast(`Cabang "${form.name}" berhasil ditambahkan`);
-    }
-    setDialogOpen(false);
+  const openEdit = (b: Branch) => {
+    setEditId(b.id);
+    setSelectedBranch(b);
+    setForm({
+      code: b.code || `CBG-${b.city.slice(0, 3).toUpperCase()}01`,
+      name: b.name,
+      city: b.city,
+      address: b.address,
+      phone: b.phone,
+      managerName: b.managerName || "Store Manager",
+      stationsCount: b.stationsCount || 5,
+      latitude: b.latitude,
+      longitude: b.longitude,
+      radiusMeters: b.radiusMeters,
+      openHours: b.openHours,
+      rating: b.rating,
+      isOpen: b.isOpen,
+      isMaintenance: b.isMaintenance || false,
+    });
+    setDialogOpen(true);
   };
 
-  const handleDelete = () => {
+  const openGeofenceModal = (b: Branch) => {
+    setSelectedBranch(b);
+    setForm({
+      code: b.code || "",
+      name: b.name,
+      city: b.city,
+      address: b.address,
+      phone: b.phone,
+      managerName: b.managerName || "",
+      stationsCount: b.stationsCount || 5,
+      latitude: b.latitude,
+      longitude: b.longitude,
+      radiusMeters: b.radiusMeters,
+      openHours: b.openHours,
+      rating: b.rating,
+      isOpen: b.isOpen,
+      isMaintenance: b.isMaintenance || false,
+    });
+    setGeofenceDialogOpen(true);
+  };
+
+
+  const handleSaveWithPin = () => {
+    if (!form.name.trim() || !form.address.trim()) {
+      showToast("Nama cabang & alamat lengkap wajib diisi", "error");
+      return;
+    }
+    const actionLabel = editId ? `Update Data Cabang "${form.name}"` : `Tambah Cabang Baru "${form.name}"`;
+    requestPinAuth("BRANCH_EDIT", actionLabel, () => {
+      if (editId) {
+        setList((prev) => prev.map((b) => (b.id === editId ? { ...b, ...form } : b)));
+        showToast(`Cabang "${form.name}" berhasil diperbarui`);
+      } else {
+        const id = "br-" + Date.now().toString(36);
+        setList((prev) => [...prev, { id, ...form }]);
+        showToast(`Cabang Baru "${form.name}" berhasil ditambahkan`);
+      }
+      setDialogOpen(false);
+    });
+  };
+
+  const handleGeofenceSaveWithPin = () => {
+    if (!selectedBranch) return;
+    requestPinAuth("GEOFENCE_EDIT", `Atur Geofence GPS "${selectedBranch.name}"`, () => {
+      setList((prev) =>
+        prev.map((b) =>
+          b.id === selectedBranch.id
+            ? { ...b, latitude: form.latitude, longitude: form.longitude, radiusMeters: form.radiusMeters }
+            : b
+        )
+      );
+      showToast(`Geofence GPS "${selectedBranch.name}" (${form.radiusMeters}m) diperbarui`);
+      setGeofenceDialogOpen(false);
+    });
+  };
+
+  const handleToggleStatusWithPin = (b: Branch) => {
+    const newStatus = !b.isOpen;
+    const actionLabel = `${newStatus ? "Buka" : "Tutup"} Status Operasional "${b.name}"`;
+    requestPinAuth("BRANCH_STATUS_TOGGLE", actionLabel, () => {
+      setList((prev) => prev.map((item) => (item.id === b.id ? { ...item, isOpen: newStatus } : item)));
+      showToast(`Status cabang "${b.name}" diubah menjadi ${newStatus ? "BUKA" : "TUTUP"}`);
+    });
+  };
+
+  const handleDeleteWithPin = () => {
     if (!delTarget) return;
     const name = delTarget.name;
-    setList(prev => prev.filter(b => b.id !== delTarget.id));
-    setDelTarget(null);
-    showToast(`Cabang "${name}" berhasil dihapus`);
+    requestPinAuth("BRANCH_DELETE", `Hapus Data Cabang "${name}"`, () => {
+      setList((prev) => prev.filter((b) => b.id !== delTarget.id));
+      setDelTarget(null);
+      showToast(`Cabang "${name}" berhasil dihapus`);
+    });
   };
 
-  const set = (key: string, val: string | number | boolean) => setForm(f => ({ ...f, [key]: val }));
+  const setField = (key: string, val: unknown) => setForm((f) => ({ ...f, [key]: val }));
+
+  const handleGetCurrentGPS = () => {
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          setForm((f) => ({
+            ...f,
+            latitude: Number(pos.coords.latitude.toFixed(6)),
+            longitude: Number(pos.coords.longitude.toFixed(6)),
+          }));
+          showToast("Koordinat GPS lokasi Anda saat ini telah diambil");
+        },
+        () => {
+          showToast("Gagal mengambil GPS. Pastikan izin lokasi aktif", "error");
+        }
+      );
+    } else {
+      showToast("Browser tidak mendukung geolokasi GPS", "error");
+    }
+  };
+
+  const openMapModal = (b: Branch) => {
+    setSelectedBranch(b);
+    setMapDialogOpen(true);
+  };
 
   return (
-    <motion.div variants={stagger} initial="hidden" animate="show" className="space-y-3 sm:space-y-5">
+    <motion.div variants={stagger} initial="hidden" animate="show" className="space-y-4 sm:space-y-6">
       {/* Toast */}
       {toast && (
-        <div className={cn("fixed bottom-6 right-6 z-[9999] rounded-xl border px-4 py-3 text-sm font-medium shadow-2xl backdrop-blur-xl",
-          toast.type === "success" ? "border-emerald-400/30 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
-          : "border-red-400/30 bg-red-500/15 text-red-700 dark:text-red-300",
-        )}>{toast.msg}</div>
+        <div
+          className={cn(
+            "fixed bottom-6 right-6 z-[9999] rounded-2xl border px-4 py-3 text-xs sm:text-sm font-semibold shadow-2xl backdrop-blur-md transition-all flex items-center gap-2",
+            toast.type === "success"
+              ? "border-emerald-500/30 bg-emerald-500/15 text-emerald-950 dark:text-emerald-200"
+              : "border-red-500/30 bg-red-500/15 text-red-950 dark:text-red-200"
+          )}
+        >
+          {toast.type === "success" ? <CheckCircle2 className="h-4 w-4 text-emerald-500 shrink-0" /> : <AlertTriangle className="h-4 w-4 text-red-500 shrink-0" />}
+          <span>{toast.msg}</span>
+        </div>
       )}
 
       {/* Header */}
-      <motion.div variants={up} className="flex flex-wrap items-center justify-between gap-3">
-        <div className="space-y-1">
-          <h1 className="flex items-center gap-2 text-base sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
-            <Store className="h-5 w-5 text-cyan-500" /> Cabang &amp; Outlet
-          </h1>
-          <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400">Kelola data cabang, GPS geofencing, dan status aktif.</p>
-        </div>
-        <Button variant="primary" onClick={openAdd}><Plus className="h-4 w-4" /> Tambah Cabang</Button>
-      </motion.div>
-
-      {/* Search */}
-      <motion.div variants={up} className="relative">
-        <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-        <Input placeholder="Cari cabang..." value={search} onChange={e => setSearch(e.target.value)} className="pl-10" />
-      </motion.div>
-
-      {/* Stats */}
-      <motion.div variants={up} className="grid gap-3 sm:grid-cols-3">
-        <Card className="glass-card"><CardContent className="p-4 flex items-center gap-3">
-          <div className="grid h-10 w-10 place-items-center rounded-xl bg-white/10 dark:bg-white/5"><Store className="h-5 w-5 text-slate-400" /></div>
-          <div><p className="text-xs text-slate-500">Total Cabang</p><p className="text-2xl font-bold text-slate-900 dark:text-white">{list.length}</p></div>
-        </CardContent></Card>
-        <Card className="glass-card"><CardContent className="p-4 flex items-center gap-3">
-          <div className="grid h-10 w-10 place-items-center rounded-xl bg-emerald-500/15"><CircleDot className="h-5 w-5 text-emerald-500" /></div>
-          <div><p className="text-xs text-slate-500">Aktif</p><p className="text-2xl font-bold text-emerald-600 dark:text-emerald-400">{list.filter(b => b.isOpen).length}</p></div>
-        </CardContent></Card>
-        <Card className="glass-card"><CardContent className="p-4 flex items-center gap-3">
-          <div className="grid h-10 w-10 place-items-center rounded-xl bg-amber-500/15"><Globe className="h-5 w-5 text-amber-500" /></div>
-          <div><p className="text-xs text-slate-500">Kota</p><p className="text-2xl font-bold text-amber-600 dark:text-amber-400">{new Set(list.map(b => b.city)).size}</p></div>
-        </CardContent></Card>
-      </motion.div>
-
-      {/* Table */}
-      <motion.div variants={up}>
-        <Card className="glass-card">
-          <CardContent className="p-0">
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm">
-                <thead><tr className="border-b border-white/10 text-left text-[11px] uppercase tracking-wide text-slate-500 dark:text-slate-400">
-                  <th className="p-4">Nama Cabang</th><th className="p-4">Alamat</th><th className="p-4 hidden lg:table-cell">Telepon</th>
-                  <th className="p-4 hidden xl:table-cell">Lat</th><th className="p-4 hidden xl:table-cell">Lng</th>
-                  <th className="p-4 hidden lg:table-cell">Radius</th><th className="p-4">Status</th><th className="p-4 text-right">Aksi</th>
-                </tr></thead>
-                <tbody>
-                  {filtered.length === 0 && (
-                    <tr><td colSpan={8} className="p-8 text-center text-slate-500">Tidak ada data ditemukan.</td></tr>
-                  )}
-                  {filtered.map(b => (
-                    <tr key={b.id} className="border-b border-white/5 transition-colors hover:bg-white/5">
-                      <td className="p-4 font-semibold text-slate-900 dark:text-white whitespace-nowrap">{b.name}</td>
-                      <td className="p-4 text-xs text-slate-600 dark:text-slate-400 max-w-[250px] truncate">{b.address}</td>
-                      <td className="p-4 hidden lg:table-cell text-slate-700 dark:text-slate-300 whitespace-nowrap"><Phone className="mr-1 inline h-3 w-3" />{b.phone}</td>
-                      <td className="p-4 hidden xl:table-cell text-xs tabular-nums text-slate-600 dark:text-slate-400">{b.latitude}</td>
-                      <td className="p-4 hidden xl:table-cell text-xs tabular-nums text-slate-600 dark:text-slate-400">{b.longitude}</td>
-                      <td className="p-4 hidden lg:table-cell"><span className="flex items-center gap-1 text-xs"><Ruler className="h-3 w-3 text-slate-400" /><span className="tabular-nums font-medium text-cyan-600 dark:text-cyan-400">{b.radiusMeters}m</span></span></td>
-                      <td className="p-4"><Badge variant={b.isOpen ? "success" : "glass"} className="text-[10px]"><CircleDot className="mr-1 h-2.5 w-2.5" />{b.isOpen ? "Aktif" : "Nonaktif"}</Badge></td>
-                      <td className="p-4 text-right">
-                        <div className="flex items-center justify-end gap-1">
-                          <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => openEdit(b)}><Pencil className="h-3.5 w-3.5" /></Button>
-                          <Button variant="ghost" size="icon" className="h-8 w-8 text-red-500 hover:text-red-600" onClick={() => setDelTarget(b)}><Trash2 className="h-3.5 w-3.5" /></Button>
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </CardContent>
-        </Card>
-      </motion.div>
-
-      {/* Add/Edit Dialog */}
-      <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-        <DialogContent className="sm:max-w-2xl">
-          <DialogHeader><DialogTitle>{editId ? "Edit Cabang" : "Tambah Cabang Baru"}</DialogTitle></DialogHeader>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-1.5 sm:col-span-2">
-              <Label htmlFor="br-name">Nama Cabang *</Label>
-              <Input id="br-name" value={form.name} onChange={e => set("name", e.target.value)} placeholder="BarberX Flagship ..." />
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="br-city">Kota</Label>
-              <Input id="br-city" value={form.city} onChange={e => set("city", e.target.value)} placeholder="Jakarta Selatan" />
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="br-phone">Telepon</Label>
-              <Input id="br-phone" value={form.phone} onChange={e => set("phone", e.target.value)} placeholder="+62 21 ..." />
-            </div>
-            <div className="space-y-1.5 sm:col-span-2">
-              <Label htmlFor="br-address">Alamat Lengkap *</Label>
-              <Input id="br-address" value={form.address} onChange={e => set("address", e.target.value)} placeholder="Jl. ..." />
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="br-lat">Latitude</Label>
-              <Input id="br-lat" type="number" step="any" value={form.latitude} onChange={e => set("latitude", parseFloat(e.target.value) || 0)} />
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="br-lng">Longitude</Label>
-              <Input id="br-lng" type="number" step="any" value={form.longitude} onChange={e => set("longitude", parseFloat(e.target.value) || 0)} />
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="br-radius">Radius Geofence (m)</Label>
-              <Input id="br-radius" type="number" value={form.radiusMeters} onChange={e => set("radiusMeters", parseInt(e.target.value) || 50)} />
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="br-hours">Jam Operasional</Label>
-              <Input id="br-hours" value={form.openHours} onChange={e => set("openHours", e.target.value)} />
-            </div>
+      <motion.div variants={up} className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+        <div className="space-y-0.5">
+          <div className="flex items-center gap-2">
+            <Store className="h-6 w-6 text-cyan-500 shrink-0" />
+            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+              Manajemen Cabang & Outlet
+            </h1>
           </div>
-          <DialogFooter>
-            <DialogClose asChild><Button variant="ghost">Batal</Button></DialogClose>
-            <Button variant="primary" onClick={handleSave}>{editId ? "Simpan Perubahan" : "Tambah Cabang"}</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-
-      {/* Delete Confirmation */}
-      <Dialog open={!!delTarget} onOpenChange={o => { if (!o) setDelTarget(null); }}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-red-600 dark:text-red-400"><AlertTriangle className="h-5 w-5" /> Hapus Cabang?</DialogTitle>
-          </DialogHeader>
-          <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400">
-            Anda yakin ingin menghapus cabang <span className="font-semibold text-slate-900 dark:text-white">&ldquo;{delTarget?.name}&rdquo;</span>?
-            Tindakan ini tidak dapat dibatalkan.
+          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+            Kelola profil cabang, GPS geofencing, dan status operasional
           </p>
-          <DialogFooter>
-            <DialogClose asChild><Button variant="ghost">Batal</Button></DialogClose>
-            <DialogClose asChild><Button variant="destructive" onClick={handleDelete}>Hapus</Button></DialogClose>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+        </div>
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full sm:w-auto">
+          <Button
+            variant="outline"
+            onClick={() => { if (list.length > 0) openMapModal(list[0]); }}
+            className="w-full sm:w-auto glass-button text-xs sm:text-sm justify-center"
+          >
+            <MapPin className="mr-1.5 h-4 w-4 text-cyan-500 shrink-0" />
+            Peta Lokasi
+          </Button>
+          <Button
+            onClick={openAdd}
+            className="w-full sm:w-auto bg-cyan-500 hover:bg-cyan-600 text-slate-950 font-semibold shadow-md shadow-cyan-500/20 text-xs sm:text-sm justify-center"
+          >
+            <Plus className="mr-1.5 h-4 w-4 shrink-0" />
+            + Tambah Cabang
+          </Button>
+        </div>
+      </motion.div>
+
+      {/* KPI */}
+      <motion.div variants={up}>
+        <BranchKpiSummary list={list} />
+      </motion.div>
+
+      {/* Search + Filter */}
+      <motion.div variants={up} className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
+        <div className="relative w-full">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+          <Input
+            placeholder="Cari nama cabang, kota, kode CBG..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="pl-9 bg-white/5 dark:bg-black/20 border-white/20 rounded-xl text-xs sm:text-sm h-10 w-full"
+          />
+        </div>
+        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 sm:pb-0 shrink-0 w-full sm:w-auto">
+          {([
+            ["ALL", "Semua"],
+            ["OPEN", "Aktif"],
+            ["CLOSED", "Tutup"],
+            ["MAINTENANCE", "Maintenance"],
+          ] as const).map(([id, label]) => (
+            <button
+              key={id}
+              onClick={() => setStatusFilter(id)}
+              className={cn(
+                "px-3 py-2 rounded-xl text-xs font-medium transition-all whitespace-nowrap border shrink-0 flex-1 sm:flex-none text-center",
+                statusFilter === id
+                  ? "bg-cyan-500/20 text-cyan-700 dark:text-cyan-300 border-cyan-500/40 font-semibold"
+                  : "bg-white/5 text-slate-600 dark:text-slate-400 border-white/10 hover:bg-white/10"
+              )}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      </motion.div>
+
+      {/* Mobile View */}
+      <motion.div variants={up}>
+        <BranchMobileList
+          filtered={filtered}
+          onOpenMap={openMapModal}
+          onOpenEdit={openEdit}
+          onToggleStatus={handleToggleStatusWithPin}
+          onOpenGeofence={openGeofenceModal}
+        />
+      </motion.div>
+
+      {/* Desktop View */}
+      <motion.div variants={up}>
+        <BranchDesktopTable
+          filtered={filtered}
+          onOpenGeofence={openGeofenceModal}
+          onOpenEdit={openEdit}
+          onDelete={(b) => setDelTarget(b)}
+        />
+      </motion.div>
+
+      {/* Dialogs */}
+      <BranchFormDialog
+        open={dialogOpen}
+        onOpenChange={setDialogOpen}
+        editId={editId}
+        form={form}
+        setField={setField}
+        onSave={handleSaveWithPin}
+        onGetGPS={handleGetCurrentGPS}
+      />
+      <BranchGeofenceDialog
+        open={geofenceDialogOpen}
+        onOpenChange={setGeofenceDialogOpen}
+        selectedBranch={selectedBranch}
+        form={form}
+        setField={setField}
+        onSave={handleGeofenceSaveWithPin}
+        onGetGPS={handleGetCurrentGPS}
+      />
+      <BranchMapDialog
+        open={mapDialogOpen}
+        onOpenChange={setMapDialogOpen}
+        selectedBranch={selectedBranch}
+      />
+      <BranchDeleteDialog
+        delTarget={delTarget}
+        onOpenChange={(o) => { if (!o) setDelTarget(null); }}
+        onDeleteWithPin={handleDeleteWithPin}
+      />
+
+      {/* PIN Auth */}
+      {pendingAction && (
+        <SupervisorPinModal
+          open={pinModalOpen}
+          onOpenChange={setPinModalOpen}
+          actionId={pendingAction.id}
+          actionLabel={pendingAction.label}
+          onAuthorized={() => {
+            setPinModalOpen(false);
+            if (pendingAction) {
+              pendingAction.execute();
+              setPendingAction(null);
+            }
+          }}
+        />
+      )}
     </motion.div>
   );
 }
+

@@ -12,16 +12,20 @@ export type ServiceCategory =
 
 export interface Branch {
   id: string;
+  code?: string;
   name: string;
   city: string;
   address: string;
   phone: string;
+  managerName?: string;
+  stationsCount?: number;
   latitude: number;
   longitude: number;
   radiusMeters: number;
   openHours: string;
   rating: number;
   isOpen: boolean;
+  isMaintenance?: boolean;
 }
 
 export interface Service {
@@ -60,10 +64,13 @@ export interface CurrentUser {
 export const branches: Branch[] = [
   {
     id: "br-sudirman",
+    code: "CBG-JKT01",
     name: "BarberX Flagship Sudirman",
     city: "Jakarta Selatan",
     address: "Jl. Jend. Sudirman Kav. 52-53, SCBD, Jakarta Selatan",
     phone: "+62 21 5150 8801",
+    managerName: "Hendra Wijaya",
+    stationsCount: 8,
     latitude: -6.2297,
     longitude: 106.8083,
     radiusMeters: 75,
@@ -73,10 +80,13 @@ export const branches: Branch[] = [
   },
   {
     id: "br-kemang",
+    code: "CBG-JKT02",
     name: "BarberX Kemang Village",
     city: "Jakarta Selatan",
     address: "Kemang Village Mall Lt. 2, Jl. Pangeran Antasari No. 36, Jakarta",
     phone: "+62 21 5150 8802",
+    managerName: "Dimas Saputra",
+    stationsCount: 6,
     latitude: -6.2607,
     longitude: 106.8135,
     radiusMeters: 60,
@@ -86,10 +96,13 @@ export const branches: Branch[] = [
   },
   {
     id: "br-dago",
+    code: "CBG-BDG01",
     name: "BarberX Dago Heritage",
     city: "Bandung",
     address: "Jl. Ir. H. Juanda No. 128, Dago, Bandung",
     phone: "+62 22 2504 7712",
+    managerName: "Bayu Anggara",
+    stationsCount: 5,
     latitude: -6.885,
     longitude: 107.613,
     radiusMeters: 50,
@@ -99,10 +112,13 @@ export const branches: Branch[] = [
   },
   {
     id: "br-seminyak",
+    code: "CBG-DPS01",
     name: "BarberX Seminyak Sunset",
     city: "Bali",
     address: "Jl. Kayu Aya No. 21, Seminyak, Badung, Bali",
     phone: "+62 361 934 2201",
+    managerName: "I Made Agus",
+    stationsCount: 4,
     latitude: -8.6905,
     longitude: 115.159,
     radiusMeters: 80,
