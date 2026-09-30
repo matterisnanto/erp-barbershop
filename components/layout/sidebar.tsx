@@ -58,7 +58,7 @@ export const navSections: NavSection[] = [
   {
     title: "Ringkasan",
     items: [
-      { label: "Dashboard BI", href: "/", icon: LayoutDashboard, module: "dashboard" },
+      { label: "Dashboard BI", href: "/erp-barber/dashboard", icon: LayoutDashboard, module: "dashboard" },
       { label: "Company Profile", href: "/company-profile", icon: Store },
     ],
   },
@@ -67,32 +67,32 @@ export const navSections: NavSection[] = [
     items: [
       {
         label: "POS Kasir",
-        href: "/pos",
+        href: "/erp-barber/pos",
         icon: ShoppingCart,
         module: "pos",
       },
       {
         label: "Purchasing & PO",
-        href: "/supply-chain",
+        href: "/erp-barber/purchasing/po",
         icon: Truck,
         exact: true,
         module: "supply_chain",
       },
       {
         label: "Retur Pembelian (RTV)",
-        href: "/supply-chain/purchase-returns",
+        href: "/erp-barber/purchasing/rtv",
         icon: Package,
         module: "supply_chain",
       },
       {
         label: "Transfer Stok",
-        href: "/supply-chain/stock-transfer",
+        href: "/erp-barber/purchasing/transfer",
         icon: ArrowRightLeft,
         module: "supply_chain",
       },
       {
         label: "Inventory",
-        href: "/inventory",
+        href: "/erp-barber/inventory",
         icon: Boxes,
         module: "inventory",
       },
@@ -103,25 +103,25 @@ export const navSections: NavSection[] = [
     items: [
       {
         label: "Absensi GPS",
-        href: "/hrm/attendances",
+        href: "/erp-barber/attendance",
         icon: MapPin,
         module: "hrm",
       },
       {
         label: "Payroll & Komisi",
-        href: "/hrm/payroll",
+        href: "/erp-barber/payroll",
         icon: CalendarClock,
         module: "hrm",
       },
       {
         label: "Barber Portal",
-        href: "/barber-portal",
+        href: "/erp-barber/barber",
         icon: Scissors,
         module: "barber_portal",
       },
       {
         label: "Manajemen Karyawan",
-        href: "/hrm/employees",
+        href: "/erp-barber/employees",
         icon: UserCog,
         module: "hrm",
       },
@@ -132,31 +132,31 @@ export const navSections: NavSection[] = [
     items: [
       {
         label: "Finance & Akuntansi",
-        href: "/finance",
+        href: "/erp-barber/finance/coa",
         icon: Wallet,
         module: "finance",
       },
       {
         label: "Manajemen Aset",
-        href: "/assets",
+        href: "/erp-barber/assets",
         icon: BadgeDollarSign,
         module: "assets",
       },
       {
         label: "CRM & Membership",
-        href: "/crm",
+        href: "/erp-barber/crm/customers",
         icon: Contact,
         module: "crm",
       },
       {
         label: "Quality Control",
-        href: "/quality-control",
+        href: "/erp-barber/qc/inspections",
         icon: ClipboardCheck,
         module: "quality_control",
       },
       {
         label: "Executive Report",
-        href: "/reports",
+        href: "/erp-barber/executive",
         icon: BarChart3,
         module: "reports",
       },
@@ -167,19 +167,19 @@ export const navSections: NavSection[] = [
     items: [
       {
         label: "Cabang & Outlet",
-        href: "/settings/branches",
+        href: "/erp-barber/branches",
         icon: Store,
         module: "settings",
       },
       {
         label: "Pengguna & Role",
-        href: "/settings/users",
+        href: "/erp-barber/users",
         icon: Users,
         module: "settings",
       },
       {
         label: "Preferensi Sistem",
-        href: "/settings",
+        href: "/erp-barber/settings",
         icon: Settings,
         exact: true,
         module: "settings",
@@ -239,7 +239,7 @@ export function SidebarContent({ onNavigate }: SidebarContentProps) {
             {section.items.map((item) => {
               const Icon = item.icon;
               const isActive =
-                item.href === "/" || item.exact
+                item.href === "/erp-barber/dashboard" || item.exact
                   ? pathname === item.href
                   : pathname.startsWith(item.href);
 

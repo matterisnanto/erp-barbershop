@@ -1,0 +1,37 @@
+import type { ReactNode } from "react";
+
+import { Header } from "@/components/layout/header";
+import { Sidebar } from "@/components/layout/sidebar";
+import { ClientProviders } from "@/components/providers/client-providers";
+import { PinPolicyProvider } from "@/lib/pin-policy/hooks";
+import { WorkspaceProvider } from "@/components/providers/workspace-provider";
+import { getSessionContext } from "@/lib/auth/session";
+import { branches as demoBranches, currentUser } from "@/lib/mock-data";
+import type { DataSource, WorkspaceUser } from "@/lib/types/workspace";
+
+export default async function ErpLayout({
+  children,
+}: {
+  children: ReactNode;
+}) {
+  const session = await getSessionContext();
+  const user: WorkspaceUser = session?.user ?? currentUser;
+  const branches = session?.branches.length ? session.branches : demoBranches;
+  const dataSource: DataSource = session ? "supabase" : "demo";
+
+  return (
+    <ClientProviders>
+      <PinPolicyProvider>
+        <WorkspaceProvider user={user} branches={branches} dataSource={dataSource}>
+          <div className="flex min-h-screen w-full max-w-[1800px] overflow-x-hidden lg:gap-4 lg:px-4">
+            <Sidebar />
+            <div className="flex min-w-0 flex-1 flex-col">
+              <Header />
+              <main className="flex-1 p-3 sm:p-4 lg:p-6">{children}</main>
+            </div>
+          </div>
+        </WorkspaceProvider>
+      </PinPolicyProvider>
+    </ClientProviders>
+  );
+}

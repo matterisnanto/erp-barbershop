@@ -16,7 +16,12 @@ import { clearShellCaches } from "@/lib/pwa/cache";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 
 function resolvePageTitle(pathname: string) {
-  const match = navSections.flatMap((s) => s.items).find((i) => i.href === "/" ? pathname === "/" : pathname.startsWith(i.href));
+  // Strip /erp-barber prefix for matching, then check exact match
+  const stripped = pathname.replace(/^\/erp-barber/, "") || "/dashboard";
+  const match = navSections.flatMap((s) => s.items).find((i) => {
+    const itemPath = i.href.replace(/^\/erp-barber/, "") || "/dashboard";
+    return itemPath === "/dashboard" ? stripped === itemPath : stripped.startsWith(itemPath);
+  });
   return match?.label ?? "Dashboard";
 }
 
@@ -27,7 +32,7 @@ export function Header() {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [isSigningOut, startSignOut] = useTransition();
   const pageTitle = resolvePageTitle(pathname);
-  function handleSignOut() { startSignOut(async () => { await signOutAction(); await clearShellCaches(); router.replace("/login"); router.refresh(); }); }
+  function handleSignOut() { startSignOut(async () => { await signOutAction(); await clearShellCaches(); router.replace("/erp-barber"); router.refresh(); }); }
   return (<>
     <header className="sticky top-0 z-40 h-14 sm:h-16 w-full bg-background/95 backdrop-blur-md border-b border-border px-3 sm:px-6 flex items-center justify-between gap-2">
       <div className="flex items-center gap-2 min-w-0">
@@ -88,8 +93,8 @@ export function Header() {
               <Badge variant="glass" className="mt-2"><ShieldCheck className="h-3 w-3" />{user.roleLabel}</Badge>
             </div>
             <DropdownMenuSeparator />
-            <DropdownMenuItem asChild><Link href="/settings/profile"><UserCog className="h-4 w-4" />Profil & PIN 6-Digit</Link></DropdownMenuItem>
-            <DropdownMenuItem asChild><Link href="/settings"><Settings className="h-4 w-4" />Preferensi Sistem</Link></DropdownMenuItem>
+            <DropdownMenuItem asChild><Link href="/erp-barber/settings"><UserCog className="h-4 w-4" />Profil & PIN 6-Digit</Link></DropdownMenuItem>
+            <DropdownMenuItem asChild><Link href="/erp-barber/settings"><Settings className="h-4 w-4" />Preferensi Sistem</Link></DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem onSelect={(e) => { e.preventDefault(); handleSignOut(); }} className="text-red-600 dark:text-red-300">
               {isSigningOut ? <Loader2 className="h-4 w-4 animate-spin" /> : <LogOut className="h-4 w-4" />} Keluar

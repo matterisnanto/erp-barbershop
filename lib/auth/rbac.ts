@@ -137,11 +137,11 @@ export function isManagerRole(role: UserRole | null | undefined): boolean {
 
 /** Landing route per role after sign-in. */
 export const ROLE_HOME: Record<UserRole, string> = {
-  SUPER_ADMIN: "/",
-  AREA_MANAGER: "/",
-  BRANCH_MANAGER: "/",
-  CASHIER: "/pos",
-  BARBER: "/barber-portal",
+  SUPER_ADMIN: "/erp-barber/dashboard",
+  AREA_MANAGER: "/erp-barber/dashboard",
+  BRANCH_MANAGER: "/erp-barber/dashboard",
+  CASHIER: "/erp-barber/pos",
+  BARBER: "/erp-barber/barber",
 };
 
 interface RouteAccessRule {
@@ -156,6 +156,7 @@ interface RouteAccessRule {
 export const PUBLIC_ROUTES = [
   "/",
   "/company-profile",
+  "/erp-barber",
   "/login",
   "/forbidden",
   "/offline",
@@ -168,34 +169,65 @@ export const PUBLIC_ROUTES = [
  */
 export const ROUTE_ACCESS: RouteAccessRule[] = [
   {
-    prefix: "/pos",
+    prefix: "/erp-barber/pos",
     roles: ["SUPER_ADMIN", "AREA_MANAGER", "BRANCH_MANAGER", "CASHIER"],
   },
   {
-    prefix: "/supply-chain",
+    prefix: "/erp-barber/purchasing",
     roles: ["SUPER_ADMIN", "AREA_MANAGER", "BRANCH_MANAGER"],
   },
   {
-    prefix: "/inventory",
+    prefix: "/erp-barber/inventory",
     roles: ["SUPER_ADMIN", "AREA_MANAGER", "BRANCH_MANAGER", "CASHIER"],
   },
-  { prefix: "/hrm", roles: ["SUPER_ADMIN", "AREA_MANAGER", "BRANCH_MANAGER"] },
   {
-    prefix: "/barber-portal",
+    prefix: "/erp-barber/attendance",
+    roles: ["SUPER_ADMIN", "AREA_MANAGER", "BRANCH_MANAGER"],
+  },
+  {
+    prefix: "/erp-barber/payroll",
+    roles: ["SUPER_ADMIN", "AREA_MANAGER", "BRANCH_MANAGER"],
+  },
+  {
+    prefix: "/erp-barber/employees",
+    roles: ["SUPER_ADMIN", "AREA_MANAGER", "BRANCH_MANAGER"],
+  },
+  {
+    prefix: "/erp-barber/barber",
     roles: ["SUPER_ADMIN", "BRANCH_MANAGER", "BARBER"],
   },
-  { prefix: "/finance", roles: ["SUPER_ADMIN", "AREA_MANAGER", "BRANCH_MANAGER"] },
-  { prefix: "/assets", roles: ["SUPER_ADMIN", "AREA_MANAGER", "BRANCH_MANAGER"] },
   {
-    prefix: "/crm",
+    prefix: "/erp-barber/finance",
+    roles: ["SUPER_ADMIN", "AREA_MANAGER", "BRANCH_MANAGER"],
+  },
+  {
+    prefix: "/erp-barber/assets",
+    roles: ["SUPER_ADMIN", "AREA_MANAGER", "BRANCH_MANAGER"],
+  },
+  {
+    prefix: "/erp-barber/crm",
     roles: ["SUPER_ADMIN", "AREA_MANAGER", "BRANCH_MANAGER", "CASHIER"],
   },
   {
-    prefix: "/quality-control",
+    prefix: "/erp-barber/qc",
     roles: ["SUPER_ADMIN", "AREA_MANAGER", "BRANCH_MANAGER"],
   },
-  { prefix: "/settings", roles: ["SUPER_ADMIN", "BRANCH_MANAGER"] },
-  { prefix: "/reports", roles: ["SUPER_ADMIN", "AREA_MANAGER"] },
+  {
+    prefix: "/erp-barber/settings",
+    roles: ["SUPER_ADMIN", "BRANCH_MANAGER"],
+  },
+  {
+    prefix: "/erp-barber/branches",
+    roles: ["SUPER_ADMIN", "BRANCH_MANAGER"],
+  },
+  {
+    prefix: "/erp-barber/users",
+    roles: ["SUPER_ADMIN"],
+  },
+  {
+    prefix: "/erp-barber/executive",
+    roles: ["SUPER_ADMIN", "AREA_MANAGER"],
+  },
 ];
 
 /** Longest-prefix match, so /supply-chain/purchase-returns wins over /supply-chain. */

@@ -11,24 +11,15 @@ const nextConfig = {
         permanent: false,
       },
       {
-        // `/hrm` has no index screen of its own. Declaring this here rather
-        // than calling redirect() inside a page matters: a prerendered page
-        // redirect is served as a 307 with the target only inside the RSC
-        // payload, which a plain browser navigation cannot follow.
-        source: "/hrm",
-        destination: "/hrm/attendances",
-        permanent: false,
-      },
-      {
-        // Alias `/admin` → `/dashboard` (auth enforced by middleware).
+        // Alias `/admin` → ERP login (middleware enforces 404 for unauth).
         source: "/admin",
-        destination: "/dashboard",
+        destination: "/erp-barber",
         permanent: false,
       },
       {
-        // Alias `/erp-barber` → `/dashboard` (auth enforced by middleware).
-        source: "/erp-barber",
-        destination: "/dashboard",
+        // Legacy `/login` → ERP login.
+        source: "/login",
+        destination: "/erp-barber",
         permanent: false,
       },
     ];
